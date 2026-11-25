@@ -5,7 +5,7 @@
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Mrs M.K. - Amoxicillin reaction",
+    "label" : "Mrs M.K.",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
@@ -22,8 +22,8 @@
         "value" : 54,
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "54-year-old woman",
-          "start" : 288,
+          "quote" : "a 54-year-old woman",
+          "start" : 286,
           "end" : 305
         } ]
       },
@@ -32,8 +32,8 @@
         "value" : "female",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "woman",
-          "start" : 300,
+          "quote" : "a 54-year-old woman",
+          "start" : 286,
           "end" : 305
         } ]
       },
@@ -52,9 +52,9 @@
         "value" : 500,
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "amoxicillin 500 mg capsules, one capsule orally three times daily",
+          "quote" : "amoxicillin 500 mg capsules",
           "start" : 373,
-          "end" : 438
+          "end" : 400
         } ]
       },
       "suspect_drug_dose_unit" : {
@@ -72,8 +72,8 @@
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "orally",
-          "start" : 414,
+          "quote" : "one capsule orally",
+          "start" : 402,
           "end" : 420
         } ]
       },
@@ -89,7 +89,7 @@
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "rash", "facial swelling" ],
+        "value" : [ "rash", "lip swelling", "periorbital swelling" ],
         "confidence" : "high",
         "provenance" : [ {
           "quote" : "widespread pruritic maculopapular rash on the trunk and limbs",
@@ -116,20 +116,14 @@
         "value" : "recovered",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "The rash and the facial swelling resolved completely by 7 March 2026 and she was discharged home.",
+          "quote" : "The rash and the facial swelling resolved completely by 7 March 2026",
           "start" : 868,
-          "end" : 965
+          "end" : 936
         } ]
       },
       "seriousness_criteria" : {
-        "status" : "extracted",
-        "value" : [ "hospitalization" ],
-        "confidence" : "high",
-        "provenance" : [ {
-          "quote" : "She attended the emergency department and was admitted for observation.",
-          "start" : 686,
-          "end" : 757
-        } ]
+        "status" : "unknown",
+        "note" : "no quote for value [\"hospitalization\"] was found in the document"
       },
       "reporter_type" : {
         "status" : "extracted",
@@ -156,8 +150,8 @@
         "value" : "GB",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "United Kingdom",
-          "start" : 52,
+          "quote" : "Leeds, United Kingdom",
+          "start" : 45,
           "end" : 66
         } ]
       },

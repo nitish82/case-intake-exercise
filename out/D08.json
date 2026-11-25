@@ -1,0 +1,217 @@
+{
+  "document_id" : "D08",
+  "catalog_version" : "1.0",
+  "model" : "gemini/gemini-2.5-flash",
+  "flags" : [ ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "Patient HMN",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "extracted",
+        "value" : "HMN",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Initials: H.M.N.",
+          "start" : 717,
+          "end" : 733
+        } ]
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "value" : 72,
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "age 72 years at the time of the events described below",
+          "start" : 767,
+          "end" : 821
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "value" : "female",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Sex: Female",
+          "start" : 734,
+          "end" : 745
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "value" : "methotrexate",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Methotrexate 2.5 mg tablets (oral).",
+          "start" : 1832,
+          "end" : 1867
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "value" : 20,
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "increased the dose of methotrexate to 20 mg orally once weekly from that date.",
+          "start" : 2482,
+          "end" : 2560
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "value" : "mg",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "increased the dose of methotrexate to 20 mg orally once weekly",
+          "start" : 2482,
+          "end" : 2544
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "value" : "oral",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Methotrexate 2.5 mg tablets (oral).",
+          "start" : 1832,
+          "end" : 1867
+        }, {
+          "quote" : "increased the dose of methotrexate to 20 mg orally once weekly",
+          "start" : 2482,
+          "end" : 2544
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "value" : "2025-10-07",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Methotrexate was started by the rheumatology service on 7 October 2025",
+          "start" : 1869,
+          "end" : 1939
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "value" : [ "severe bone marrow suppression", "painful mouth ulcers", "difficulty swallowing", "fatigue", "easy bruising", "pancytopenia", "severe oral mucositis", "neutropenic sepsis", "bilateral pneumonia", "septic shock" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "developed severe bone marrow suppression",
+          "start" : 400,
+          "end" : 440
+        }, {
+          "quote" : "painful mouth ulcers, difficulty swallowing, fatigue and easy bruising",
+          "start" : 4002,
+          "end" : 4072
+        }, {
+          "quote" : "Methotrexate toxicity with pancytopenia, severe oral mucositis and neutropenic sepsis",
+          "start" : 5603,
+          "end" : 5688
+        }, {
+          "quote" : "Bilateral pneumonia with septic shock",
+          "start" : 10245,
+          "end" : 10282
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "value" : "2026-03-19",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "five-day history of painful mouth ulcers",
+          "start" : 3982,
+          "end" : 4022
+        }, {
+          "quote" : "onset of mucositis on or about 19 March 2026",
+          "start" : 10947,
+          "end" : 10991
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "value" : "fatal",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "The patient died at 04:35 on 30 March 2026",
+          "start" : 10093,
+          "end" : 10135
+        } ],
+        "note" : "some quotes were not found in the document and were dropped"
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "value" : [ "death", "life_threatening", "hospitalization" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Death Yes",
+          "start" : 10535,
+          "end" : 10569
+        }, {
+          "quote" : "Life-threatening Yes",
+          "start" : 10572,
+          "end" : 10606
+        }, {
+          "quote" : "Hospitalisation Yes (admitted 24 March 2026, died in hospital 30 March 2026)",
+          "start" : 10609,
+          "end" : 10700
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "value" : "physician",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Dr Priya Natarajan, Consultant Rheumatologist (reporting clinician)",
+          "start" : 12385,
+          "end" : 12452
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "value" : "2026-04-14",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Date of this report: 14 April 2026",
+          "start" : 12549,
+          "end" : 12583
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "value" : "NZ",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Wellington, New Zealand",
+          "start" : 82,
+          "end" : 105
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "extracted",
+        "value" : [ "folic acid", "omeprazole", "cilazapril", "paracetamol", "zoledronic acid" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Folic acid",
+          "start" : 2012,
+          "end" : 2022
+        }, {
+          "quote" : "Omeprazole",
+          "start" : 3207,
+          "end" : 3217
+        }, {
+          "quote" : "Cilazapril",
+          "start" : 3297,
+          "end" : 3307
+        }, {
+          "quote" : "Paracetamol",
+          "start" : 3385,
+          "end" : 3396
+        }, {
+          "quote" : "Zoledronic acid",
+          "start" : 1663,
+          "end" : 1678
+        } ]
+      }
+    }
+  } ]
+}
