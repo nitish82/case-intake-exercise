@@ -1,0 +1,7 @@
+{
+  "groups" : [ {
+    "document_ids" : [ "S01", "S02" ],
+    "confidence" : "high",
+    "reason" : "Patient E.W. experienced nausea, dizziness, and bradycardia due to digoxin on 2026-02-13."
+  } ]
+}

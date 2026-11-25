@@ -14,7 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {
         "app.catalog=../catalog/field_catalog.json",
         "app.documents=../documents",
-        "app.out=../out"})
+        "app.out=../out",
+        "app.reviews=target/test-reviews-api"})
 @AutoConfigureMockMvc
 class ApiControllerTest {
 
@@ -33,7 +34,7 @@ class ApiControllerTest {
     void documentListHasIdTitleCaseCountAndFlags() throws Exception {
         mvc.perform(get("/api/documents"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(8)))
+                .andExpect(jsonPath("$", hasSize(12)))
                 .andExpect(jsonPath("$[0].id").value("D01"))
                 .andExpect(jsonPath("$[0].title").value("Suspected adverse drug reaction"))
                 .andExpect(jsonPath("$[0].caseCount").value(1))
@@ -54,6 +55,32 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.text").value(org.hamcrest.Matchers.containsString("Mrs M.K.")))
                 .andExpect(jsonPath("$.extraction.document_id").value("D01"))
                 .andExpect(jsonPath("$.extraction.cases[0].fields").exists());
+    }
+
+    @Test
+    void stretchDocumentsAreListedAndAnImageOnlyPdfIsFlaggedWithNoText() throws Exception {
+        mvc.perform(get("/api/documents"))
+                .andExpect(jsonPath("$[?(@.id=='S01')].caseCount").value(1))
+                .andExpect(jsonPath("$[?(@.id=='S03')].caseCount").value(0))
+                .andExpect(jsonPath("$[?(@.id=='S03')].flags[0]").value("unsupported_format"));
+        mvc.perform(get("/api/documents/S03"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.text").value(""));
+        mvc.perform(get("/api/documents/S01"))
+                .andExpect(jsonPath("$.text").value(org.hamcrest.Matchers.containsString("digoxin")));
+    }
+
+    @Test
+    void duplicatesAreServed() throws Exception {
+        mvc.perform(get("/api/duplicates"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.groups[0].document_ids[0]").value("S01"))
+                .andExpect(jsonPath("$.groups[0].document_ids[1]").value("S02"));
+    }
+
+    @Test
+    void duplicatesFileIsNotListedAsADocument() throws Exception {
+        mvc.perform(get("/api/documents")).andExpect(jsonPath("$[?(@.id=='duplicates')]").isEmpty());
     }
 
     @Test

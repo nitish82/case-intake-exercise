@@ -21,8 +21,9 @@ import java.util.Set;
  * Command line for the pipeline.
  *
  * <pre>
- * pipeline run    [options]   call the model, record every exchange to fixtures, write out/
+ * pipeline run    [options]   call the model, record every exchange to fixtures, write out/ and out/duplicates.json
  * pipeline replay [options]   rebuild out/ from fixtures only; no key, no network
+ * pipeline duplicates [opts]  call the model for the duplicate check only, over the existing out/
  *
  * options: --catalog FILE  --documents DIR  --out DIR  --fixtures DIR  --only D01,D02
  *          --provider gemini  --model NAME  --min-interval-ms N
@@ -33,6 +34,7 @@ public final class PipelineCli {
 
     private static final String RUN = "run";
     private static final String REPLAY = "replay";
+    private static final String DUPLICATES = "duplicates";
     private static final String PROVIDER_GEMINI = "gemini";
     private static final String DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
     private static final String KEY_VARIABLE = "GEMINI_API_KEY";
@@ -45,25 +47,32 @@ public final class PipelineCli {
 
     /** @return the process exit code */
     public static int execute(String[] args) {
-        if (args.length == 0 || !(RUN.equals(args[0]) || REPLAY.equals(args[0]))) {
-            System.err.println("Usage: pipeline run|replay [--catalog F] [--documents D] [--out D] [--fixtures D] [--only IDS]"
+        if (args.length == 0 || !(RUN.equals(args[0]) || REPLAY.equals(args[0]) || DUPLICATES.equals(args[0]))) {
+            System.err.println("Usage: pipeline run|replay|duplicates [--catalog F] [--documents D] [--out D] [--fixtures D] [--only IDS]"
                     + " [--provider gemini] [--model NAME] [--min-interval-ms N]");
             return 2;
         }
         Map<String, String> options = parseOptions(Arrays.copyOfRange(args, 1, args.length));
         Catalog catalog = CatalogLoader.load(Path.of(options.getOrDefault("catalog", "catalog/field_catalog.json")));
         FixtureStore fixtures = new FixtureStore(Path.of(options.getOrDefault("fixtures", "fixtures")));
-        LlmClient llm = RUN.equals(args[0]) ? liveClient(options, fixtures) : new ReplayLlmClient(fixtures);
+        LlmClient llm = REPLAY.equals(args[0]) ? new ReplayLlmClient(fixtures) : liveClient(options, fixtures);
 
         Set<String> only = new LinkedHashSet<>();
         if (options.containsKey("only")) {
             only.addAll(Arrays.asList(options.get("only").split(",")));
         }
+        Path out = Path.of(options.getOrDefault("out", "out"));
+        if (DUPLICATES.equals(args[0])) {
+            new DuplicateDetector(catalog, llm).detect(out);
+            return 0;
+        }
         try {
             new PipelineRunner(new Extractor(catalog, llm)).run(
-                    Path.of(options.getOrDefault("documents", "documents")),
-                    Path.of(options.getOrDefault("out", "out")),
-                    only);
+                    Path.of(options.getOrDefault("documents", "documents")), out, only);
+            // Duplicates are judged across all documents, so a run limited with --only skips the check.
+            if (only.isEmpty()) {
+                new DuplicateDetector(catalog, llm).detect(out);
+            }
         } catch (ExtractionException e) {
             System.err.println(e.getMessage());
             return 1;

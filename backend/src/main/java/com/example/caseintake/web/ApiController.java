@@ -1,5 +1,6 @@
 package com.example.caseintake.web;
 
+import com.example.caseintake.catalog.Catalog;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,25 +9,33 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
-/** Read-only API the review UI talks to. */
+/** Read-only side of the API the review UI talks to. Review decisions are written by ReviewController. */
 @RestController
 @RequestMapping("/api")
 public class ApiController {
 
-    /** One row of the document list. */
-    public record DocumentSummary(String id, String title, int caseCount, List<String> flags) {
+    static final String NO_TEXT_TITLE = "(no text: image-only PDF)";
+
+    /** One row of the document list, with how far the review has got. */
+    public record DocumentSummary(String id, String title, int caseCount, List<String> flags,
+                                  int reviewedFields, int totalFields) {
     }
 
-    /** A document's text with its extraction. */
-    public record DocumentDetail(String id, String text, JsonNode extraction) {
+    /** A document's text with its extraction and the reviewer's decisions so far. */
+    public record DocumentDetail(String id, String text, JsonNode extraction, JsonNode reviews) {
     }
 
     private final DocumentRepository repository;
+    private final ReviewStore reviews;
 
-    public ApiController(DocumentRepository repository) {
+    public ApiController(DocumentRepository repository, ReviewStore reviews) {
         this.repository = repository;
+        this.reviews = reviews;
     }
 
     @GetMapping("/catalog")
@@ -36,10 +45,12 @@ public class ApiController {
 
     @GetMapping("/documents")
     public List<DocumentSummary> documents() {
+        Catalog catalog = repository.catalogModel();
+        Set<String> fieldIds = catalog.fields().stream().map(Catalog.FieldDef::id).collect(Collectors.toSet());
         return repository.ids().stream()
                 .map(id -> repository.find(id).orElse(null))
                 .filter(entry -> entry != null)
-                .map(ApiController::summary)
+                .map(entry -> summary(entry, catalog, fieldIds))
                 .toList();
     }
 
@@ -47,13 +58,21 @@ public class ApiController {
     public DocumentDetail document(@PathVariable String id) {
         DocumentRepository.Entry entry = repository.find(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No document " + id));
-        return new DocumentDetail(entry.id(), entry.text(), entry.extraction());
+        return new DocumentDetail(entry.id(), entry.text(), entry.extraction(), reviews.load(id));
     }
 
-    private static DocumentSummary summary(DocumentRepository.Entry entry) {
-        List<String> flags = new java.util.ArrayList<>();
+    /** Groups of documents that describe the same case. */
+    @GetMapping("/duplicates")
+    public JsonNode duplicates() {
+        return repository.duplicates();
+    }
+
+    private DocumentSummary summary(DocumentRepository.Entry entry, Catalog catalog, Set<String> fieldIds) {
+        List<String> flags = new ArrayList<>();
         entry.extraction().path("flags").forEach(f -> flags.add(f.asText()));
-        return new DocumentSummary(entry.id(), DocumentTitle.of(entry.text()),
-                entry.extraction().path("cases").size(), flags);
+        int cases = entry.extraction().path("cases").size();
+        String title = entry.text().isBlank() ? NO_TEXT_TITLE : DocumentTitle.of(entry.text());
+        return new DocumentSummary(entry.id(), title, cases, flags,
+                ReviewStore.reviewedCount(reviews.load(entry.id()), fieldIds), cases * catalog.fields().size());
     }
 }

@@ -1,0 +1,192 @@
+{
+  "document_id" : "S02",
+  "catalog_version" : "1.0",
+  "model" : "gemini/gemini-2.5-flash",
+  "flags" : [ ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "Patient E.W. with digoxin toxicity",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "extracted",
+        "value" : "EW",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "initials E.W.",
+          "start" : 310,
+          "end" : 323
+        } ]
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "value" : 81,
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "81-year-old female patient",
+          "start" : 282,
+          "end" : 308
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "value" : "female",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "81-year-old female patient",
+          "start" : 282,
+          "end" : 308
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "value" : "digoxin",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "digoxin toxicity",
+          "start" : 259,
+          "end" : 275
+        }, {
+          "quote" : "Digoxin was discontinued",
+          "start" : 951,
+          "end" : 975
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "value" : 0.25,
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "digoxin 0.25 mg orally once daily",
+          "start" : 455,
+          "end" : 488
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "value" : "mg",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "digoxin 0.25 mg",
+          "start" : 455,
+          "end" : 470
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "value" : "oral",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "orally",
+          "start" : 471,
+          "end" : 477
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "value" : "2026-01-05",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "since 5 January 2026",
+          "start" : 489,
+          "end" : 509
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "value" : [ "bradycardia", "nausea", "dizziness", "general weakness", "atrioventricular block" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "symptomatic bradycardia",
+          "start" : 395,
+          "end" : 418
+        }, {
+          "quote" : "nausea, dizziness and general weakness",
+          "start" : 641,
+          "end" : 679
+        }, {
+          "quote" : "second-degree atrioventricular block",
+          "start" : 738,
+          "end" : 774
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "value" : "2026-02-13",
+        "confidence" : "medium",
+        "provenance" : [ {
+          "quote" : "From approximately 13 February 2026",
+          "start" : 585,
+          "end" : 620
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "value" : "recovered",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "fully recovered",
+          "start" : 1154,
+          "end" : 1169
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "value" : [ "hospitalization" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "admitted to our emergency department",
+          "start" : 333,
+          "end" : 369
+        }, {
+          "quote" : "monitored on the cardiac ward for 48 hours",
+          "start" : 985,
+          "end" : 1027
+        }, {
+          "quote" : "She was discharged on 19 February 2026",
+          "start" : 1096,
+          "end" : 1134
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "value" : "physician",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Prof. Dr. med. Tobias Reinholt Senior Consultant Cardiologist",
+          "start" : 1319,
+          "end" : 1380
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "value" : "2026-02-24",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "24 February 2026",
+          "start" : 101,
+          "end" : 117
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "value" : "DE",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Freiburg im Breisgau, Germany",
+          "start" : 70,
+          "end" : 99
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "extracted",
+        "value" : [ "bisoprolol", "apixaban" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "in addition to bisoprolol and apixaban",
+          "start" : 545,
+          "end" : 583
+        } ]
+      }
+    }
+  } ]
+}

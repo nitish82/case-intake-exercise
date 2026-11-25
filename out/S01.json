@@ -1,0 +1,192 @@
+{
+  "document_id" : "S01",
+  "catalog_version" : "1.0",
+  "model" : "gemini/gemini-2.5-flash",
+  "flags" : [ ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "Patient E.W.",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "extracted",
+        "value" : "EW",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Mrs E.W.",
+          "start" : 372,
+          "end" : 380
+        } ]
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "value" : 81,
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "81 years old",
+          "start" : 393,
+          "end" : 405
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "value" : "female",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Mrs E.W.",
+          "start" : 372,
+          "end" : 380
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "value" : "digoxin",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "digoxin",
+          "start" : 164,
+          "end" : 171
+        }, {
+          "quote" : "I believe the reaction is related to digoxin.",
+          "start" : 1337,
+          "end" : 1382
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "value" : 0.25,
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "digoxin 0.25 mg once daily",
+          "start" : 519,
+          "end" : 545
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "value" : "mg",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "0.25 mg",
+          "start" : 527,
+          "end" : 534
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "value" : "oral",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "by mouth",
+          "start" : 546,
+          "end" : 554
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "value" : "2026-01-05",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "started on 5 January 2026",
+          "start" : 556,
+          "end" : 581
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "value" : [ "nausea", "dizziness", "bradycardia" ],
+        "confidence" : "medium",
+        "provenance" : [ {
+          "quote" : "feeling very nauseous and dizzy",
+          "start" : 983,
+          "end" : 1014
+        }, {
+          "quote" : "her pulse was \"very slow\"",
+          "start" : 1039,
+          "end" : 1064
+        }, {
+          "quote" : "We measured a heart rate of 41 beats per minute",
+          "start" : 1066,
+          "end" : 1113
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "value" : "2026-02-13",
+        "confidence" : "medium",
+        "provenance" : [ {
+          "quote" : "On 16 February 2026 the patient's daughter came to the pharmacy and told us her mother had been feeling very nauseous and dizzy for three days",
+          "start" : 887,
+          "end" : 1029
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "value" : "recovered",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "the heart rate has returned to normal and that her mother is back home and feeling well.",
+          "start" : 1247,
+          "end" : 1335
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "value" : [ "hospitalization" ],
+        "confidence" : "medium",
+        "provenance" : [ {
+          "quote" : "advised her to go to the emergency department immediately.",
+          "start" : 1118,
+          "end" : 1176
+        }, {
+          "quote" : "digoxin was stopped in hospital",
+          "start" : 1209,
+          "end" : 1240
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "value" : "pharmacist",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "I am a community pharmacist",
+          "start" : 231,
+          "end" : 258
+        }, {
+          "quote" : "Apothekerin",
+          "start" : 1440,
+          "end" : 1451
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "value" : "2026-02-20",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Fri, 20 Feb 2026",
+          "start" : 178,
+          "end" : 194
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "value" : "DE",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Freiburg, Germany",
+          "start" : 262,
+          "end" : 279
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "extracted",
+        "value" : [ "bisoprolol", "apixaban" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "She also takes bisoprolol 2.5 mg once daily and apixaban 5 mg twice daily.",
+          "start" : 583,
+          "end" : 657
+        } ]
+      }
+    }
+  } ]
+}

@@ -43,6 +43,11 @@ public class Extractor {
         }
     }
 
+    /** A document the pipeline cannot read (for example an image-only PDF). No model is called. */
+    public ObjectNode unsupported(String documentId, String reason) {
+        return assembler.unsupportedDocument(documentId, NO_MODEL_USED, reason);
+    }
+
     private LlmResponse askUntilParsable(LlmRequest request) {
         JsonProcessingException last = null;
         for (int attempt = 1; attempt <= MAX_PARSE_ATTEMPTS; attempt++) {
