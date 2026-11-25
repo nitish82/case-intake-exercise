@@ -115,6 +115,12 @@ export function FieldRow(props: Props) {
         </ul>
       )}
       {result.note && <p className="note">{result.note}</p>}
+      {/* A refused accept, reject or undo (for example a conflict with another reviewer) is shown here; the editor shows its own. */}
+      {error && !editing && (
+        <p className="editor-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {selected && !editing && (
         <div className="review-actions" role="group" aria-label={`Review ${def.label}`}>

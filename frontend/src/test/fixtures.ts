@@ -159,10 +159,10 @@ export const duplicates: Duplicates = {
 };
 
 /** Review requests the screen sent, so tests can see exactly what was asked of the server. */
-export const sent: { url: string; body: { action: string; value?: unknown } }[] = [];
+export const sent: { url: string; body: { action: string; value?: unknown; basedOn?: string } }[] = [];
 
 /** A stand-in for the server's review endpoint: it refuses the value 'BAD' the way the catalog check would. */
-function reviewResponse(body: { action: string; value?: unknown }): Response {
+function reviewResponse(body: { action: string; value?: unknown; basedOn?: string }): Response {
   if (body.action === 'edit' && body.value === 'BAD') {
     return Response.json({ message: 'The value is not valid for A text field: too long' }, { status: 400 });
   }
@@ -171,7 +171,10 @@ function reviewResponse(body: { action: string; value?: unknown }): Response {
   return Response.json({ review, reviewedFields: review ? sent.length : 0, totalFields: 14 });
 }
 
-export function mockApi(overrides: Record<string, () => Response | Promise<Response>> = {}) {
+/** Decides the answer to a review request in a test; return undefined to use the default answer. */
+export type PatchHandler = (url: string, body: { action: string; value?: unknown; basedOn?: string }) => Response | undefined;
+
+export function mockApi(overrides: Record<string, () => Response | Promise<Response>> = {}, onPatch?: PatchHandler) {
   const routes: Record<string, () => Response | Promise<Response>> = {
     '/api/catalog': () => Response.json(catalog),
     '/api/documents': () => Response.json(summaries),
@@ -179,6 +182,7 @@ export function mockApi(overrides: Record<string, () => Response | Promise<Respo
     '/api/documents/X2': () => Response.json(noCase),
     '/api/documents/X3': () => Response.json(unreadable),
     '/api/documents/X4': () => Response.json(sameCase),
+    '/api/documents/X1/reviews': () => Response.json({ cases: {} }),
     '/api/duplicates': () => Response.json(duplicates),
     ...overrides,
   };
@@ -186,9 +190,9 @@ export function mockApi(overrides: Record<string, () => Response | Promise<Respo
     'fetch',
     vi.fn((url: string, init?: RequestInit) => {
       if (init?.method === 'PATCH') {
-        const body = JSON.parse(String(init.body)) as { action: string; value?: unknown };
+        const body = JSON.parse(String(init.body)) as { action: string; value?: unknown; basedOn?: string };
         sent.push({ url, body });
-        return Promise.resolve(reviewResponse(body));
+        return Promise.resolve(onPatch?.(url, body) ?? reviewResponse(body));
       }
       const route = routes[url];
       return Promise.resolve(route ? route() : new Response('nope', { status: 404 }));

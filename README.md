@@ -70,8 +70,8 @@ To use another provider, implement `LlmClient` (one method) and select it in `Pi
 ## Tests and checks
 
 ```bash
-cd backend && ./mvnw test           # 64 tests, offline
-cd frontend && npm test             # 36 tests, offline
+cd backend && ./mvnw test           # 83 tests, offline
+cd frontend && npm test             # 41 tests, offline
 cd frontend && npx tsc --noEmit     # type check
 python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
 ```
@@ -83,10 +83,13 @@ python tools/check.py --catalog catalog/field_catalog.json --answers answers --o
 | `GET /api/catalog` | The catalog the UI renders from |
 | `GET /api/documents` | Id, title, number of cases, flags and review progress of each document |
 | `GET /api/documents/{id}` | The document text, its extraction output and the reviewer's decisions so far |
+| `GET /api/documents/{id}/reviews` | Just the reviewer's decisions (the screen polls this) |
 | `GET /api/duplicates` | Groups of documents that describe the same case |
 | `PATCH /api/documents/{id}/cases/{caseIndex}/fields/{fieldId}` | Record a decision: body `{"action":"accept"}`, `reject`, `clear`, or `{"action":"edit","value":...}` |
 
-An edit is checked against the catalog and refused with the reason (HTTP 400) if the value is not valid. Decisions are
+An edit is checked against the catalog and refused with the reason (HTTP 400) if the value is not valid.
+The body may also carry `"basedOn"`, the `reviewed_at` of the decision the screen was showing (`""` if none): if the field has changed since,
+the save is refused with HTTP 409 instead of overwriting another reviewer's decision. Decisions are
 written to `reviews/<ID>.json`, never to `out/`, so reviewing does not change what the pipeline produced and
 `replay.sh` still reproduces `out/`. `reviews/` is runtime data and is not committed.
 
@@ -102,6 +105,8 @@ Select a field to see its quote highlighted. Click a highlighted quote to select
 | `E` | Edit the selected field (`Enter` saves, `Esc` cancels) |
 
 An edited value has a filled "Edited" badge and shows what the model said. Progress is shown per document and per case.
+Several reviewers can use one server: saves do not overwrite each other, a clash on the same field is reported, and idle
+screens pick up other reviewers' decisions every few seconds.
 If a document has a duplicate, a "Same case as ..." button opens the two documents side by side with the fields that
 match and the fields that differ.
 

@@ -32,6 +32,27 @@ export function withReview(reviews: Reviews, caseIndex: number, fieldId: string,
   return { cases: { ...reviews.cases, [key]: forCase } };
 }
 
+/** How many catalog fields have a decision, across all cases. */
+export function countReviewed(reviews: Reviews, catalog: Catalog): number {
+  const ids = new Set(catalog.fields.map((f) => f.id));
+  return Object.values(reviews.cases).reduce(
+    (total, forCase) => total + Object.keys(forCase).filter((id) => ids.has(id)).length,
+    0,
+  );
+}
+
+/** Whether two sets of decisions say the same thing: the same fields, decided the same way at the same moment. */
+export function sameReviews(a: Reviews, b: Reviews): boolean {
+  const flatten = (r: Reviews) =>
+    Object.entries(r.cases)
+      .flatMap(([caseKey, forCase]) =>
+        Object.entries(forCase).map(([fieldId, e]) => `${caseKey}/${fieldId}/${e.action}/${e.reviewed_at}`),
+      )
+      .sort()
+      .join('|');
+  return flatten(a) === flatten(b);
+}
+
 /** What the reviewer sees as the value: the edit when there is one, otherwise what the model extracted. */
 export function effectiveResult(result: FieldResult, review: ReviewEntry | undefined): FieldResult {
   if (review?.action === 'edit') {

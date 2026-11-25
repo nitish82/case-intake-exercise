@@ -5,17 +5,29 @@ import type {
   Duplicates,
   ReviewAction,
   ReviewResult,
+  Reviews,
 } from './types';
 
-async function failure(path: string, response: Response): Promise<Error> {
+/** A request the server refused or could not answer. The status lets a caller tell a conflict from a failure. */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+async function failure(path: string, response: Response): Promise<ApiError> {
   // The server explains a refusal in the body (for example why an edited value is not valid).
   try {
     const body = (await response.json()) as { message?: string };
-    if (body.message) return new Error(body.message);
+    if (body.message) return new ApiError(body.message, response.status);
   } catch {
     // No readable body: fall through to the status line.
   }
-  return new Error(`${path} returned ${response.status}`);
+  return new ApiError(`${path} returned ${response.status}`, response.status);
 }
 
 async function getJson<T>(path: string): Promise<T> {
@@ -30,12 +42,18 @@ export interface ReviewRequest {
   fieldId: string;
   action: ReviewAction | 'clear';
   value?: unknown;
+  /**
+   * The reviewed_at of the decision this screen is showing for the field ("" when it shows none). If someone else has
+   * changed the field since, the server refuses the save with a conflict instead of overwriting their decision.
+   */
+  basedOn: string;
 }
 
 export const api = {
   catalog: () => getJson<Catalog>('/api/catalog'),
   documents: () => getJson<DocumentSummary[]>('/api/documents'),
   document: (id: string) => getJson<DocumentDetail>(`/api/documents/${encodeURIComponent(id)}`),
+  reviews: (id: string) => getJson<Reviews>(`/api/documents/${encodeURIComponent(id)}/reviews`),
   duplicates: () => getJson<Duplicates>('/api/duplicates'),
   review: async (request: ReviewRequest): Promise<ReviewResult> => {
     const path =
@@ -44,7 +62,7 @@ export const api = {
     const response = await fetch(path, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: request.action, value: request.value }),
+      body: JSON.stringify({ action: request.action, value: request.value, basedOn: request.basedOn }),
     });
     if (!response.ok) throw await failure(path, response);
     return (await response.json()) as ReviewResult;

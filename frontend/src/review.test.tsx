@@ -50,7 +50,7 @@ describe('review actions', () => {
     await user.click(within(row).getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(within(row).getByText('Edited')).toBeInTheDocument());
-    expect(sent[0]?.body).toEqual({ action: 'edit', value: 'erythema' });
+    expect(sent[0]?.body).toMatchObject({ action: 'edit', value: 'erythema' });
     expect(within(row).getByLabelText('A text field')).toHaveValue('erythema');
     expect(within(row).getByText(/Model said:/)).toHaveTextContent('rash');
     expect(row).toHaveAttribute('data-review', 'edit');
@@ -80,7 +80,7 @@ describe('review actions', () => {
     const select = within(row).getByRole('combobox', { name: 'A coded field (editing)' });
     await user.selectOptions(select, 'a');
     await user.click(within(row).getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(sent[0]?.body).toEqual({ action: 'edit', value: 'a' }));
+    await waitFor(() => expect(sent[0]?.body).toMatchObject({ action: 'edit', value: 'a' }));
   });
 
   it('can undo a decision', async () => {

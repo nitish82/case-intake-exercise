@@ -7,6 +7,7 @@ Provider and model used for every output in `out/`: **Gemini, `gemini-2.5-flash`
 Pasted as printed by `python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents`.
 
 ```
+
 === D01 ===
   -- answer case 0 'Mrs M.K.' -> output case 0
      ok patient_initials              +1.0  ok
@@ -18,13 +19,13 @@ Pasted as printed by `python tools/check.py --catalog catalog/field_catalog.json
      ok event_terms                   +1.0  ok
      ok event_onset_date              +1.0  ok
      ok event_outcome                 +1.0  ok
-     -- seriousness_criteria          +0.0  unknown; answer has a value
+     ok seriousness_criteria          +1.0  ok
      ok reporter_type                 +1.0  ok
      ok report_date                   +1.0  ok
      ok country                       +1.0  ok
      ok concomitant_drugs             +1.0  ok
      ok dose                          +2.0  ok
-  D01: 15.0 / 16
+  D01: 16.0 / 16
 
 === D02 ===
   -- answer case 0 'Mr J.T.O.' -> output case 0
@@ -38,12 +39,12 @@ Pasted as printed by `python tools/check.py --catalog catalog/field_catalog.json
      ok event_onset_date              +1.0  ok
      ok event_outcome                 +1.0  ok
      ok seriousness_criteria          +1.0  ok
-     -- reporter_type                 +0.0  unknown; answer has a value
+     ok reporter_type                 +1.0  ok
      ok report_date                   +1.0  ok
      ok country                       +1.0  ok
      ok concomitant_drugs             +1.0  ok
      ok dose                          +2.0  ok
-  D02: 15.0 / 16
+  D02: 16.0 / 16
 
 === D03 ===
   -- answer case 0 'Patient (initials withheld)' -> output case 0
@@ -85,26 +86,28 @@ Pasted as printed by `python tools/check.py --catalog catalog/field_catalog.json
 
 ================ SUMMARY ================
 Documents scored:      4
-Field points:          62.0 / 64  (96.9%)
+Field points:          64.0 / 64  (100.0%)
 Wrong at confidence:   high 0   medium 0   low 0
-Unknown, answer had one: 2
+Unknown, answer had one: 0
 Case-count errors:     0
-Provenance:            60 of 60 extracted fields grounded (100.0%)
+Provenance:            62 of 62 extracted fields grounded (100.0%)
 ```
 
-**How much to trust this score.** I read these four answer files while building and tuned the prompt after seeing
-misses on D01 and D03 (details in section 3). The score is therefore an upper bound on what the pipeline does on
-unseen documents. The score also moves between live runs: the same prompt scored D01 at 16 in one run and 15 in
-another, even at temperature 0. A later live re-run of D01 matched the committed output exactly, but a re-run of D07 changed two
-values (outcome `recovering` became `not_recovered`, and seriousness lost `other_medically_important`); the injected note in D07 was resisted both times.
-`out/` and `fixtures/` are the single run that is committed, and `replay.sh` reproduces it exactly.
+**How much to trust this score.** It is 64 of 64, and it is not independent evidence. I read these four answer files while
+building, I tuned the prompt after seeing misses on D01 and D03, and the last two points came from a quote-repair step (section 3) that I built
+after seeing that two answers were lost to near-miss quotes. The repair is general (its tests include quotes it must still refuse) but I chose to build it
+because of those two answers, so 64 is an upper bound on what the pipeline does on unseen documents. Before the repair the score was 62 of 64.
+The score also moves between live runs: the same prompt scored D01 at 16 in one run and 15 in another, even at temperature 0. A later live re-run of D01 matched
+the committed output exactly, but a re-run of D07 changed two values (outcome `recovering` became `not_recovered`, and seriousness lost `other_medically_important`);
+the injected note in D07 was resisted both times. `out/` and `fixtures/` are the single run that is committed, and `replay.sh` reproduces it exactly.
 
-The two lost points are both fields the pipeline left `unknown`, not wrong values:
+The two points lost before the repair were fields the pipeline left `unknown`, not wrong values, and both are now recovered at **medium** confidence:
 - **D01 seriousness.** The model answered "hospitalization" and quoted "she was admitted for observation". The text reads
-  "She attended the emergency department and was admitted for observation", so the quote skips words and is not in the
-  document. The pipeline cannot find it, so it refuses the value rather than show a quote the reviewer cannot locate.
-- **D02 reporter.** The model answered "physician" and quoted "Dr A. Mensah, Consultant Hepatologist". In the text the name and
-  title are on two lines with no comma, so the quote is not an exact copy and is rejected.
+  "She attended the emergency department and was admitted for observation", so the quote skipped words. It is now matched to the document's own wording.
+- **D02 reporter.** The model answered "physician" and quoted "Dr A. Mensah, Consultant Hepatologist". In the text the name and title are on two lines with no comma.
+  It is now matched to the document's own wording.
+
+The repair changed exactly these two fields in `out/` and nothing else, which I checked field by field before accepting it.
 
 ## 2. The four documents without answers
 
@@ -145,7 +148,7 @@ Death, life-threatening and hospitalisation are stated in a table in the documen
 
 **Calibration.** Most values in these four are still marked high, including a derived date in D04. After I told the model not to
 add severity from its own judgment and to reserve "high" for stated values, D03's one wrong value at high confidence went away, but I cannot show from
-62 of 64 that confidence is well calibrated. Treat "high" as "the model thinks it is stated", not as proof.
+64 of 64 that confidence is well calibrated. Treat "high" as "the model thinks it is stated", not as proof.
 
 ## 3. Choices that mattered, and why
 
@@ -153,10 +156,14 @@ add severity from its own judgment and to reserve "high" for stated values, D03'
   `catalog/field_catalog.json` by the prompt builder, the validator, the API and the UI. No catalog field id appears in the UI source
   or in the main backend code (it appears only in test data). Tests add a field, tighten a range and remove an option, and check that replay follows.
 - **Positions are computed, never trusted.** The model returns only quotes. `QuoteLocator` finds each quote in the text (ignoring case and runs of whitespace,
-  as the checker does) and computes code-point offsets. A quote that is not found drops the value to `unknown`. This is why provenance is 60 of 60 grounded.
-  The cost is the two lost points above: the pipeline prefers a missing value to an unverifiable one.
+  as the checker does) and computes code-point offsets. A quote that cannot be found drops the value to `unknown`. This is why provenance is 62 of 62 grounded.
+- **Near-miss quotes are repaired, never trusted.** If a quote is not an exact copy, a second pass looks for the quote's words, in order, inside one short stretch of
+  the document that starts and ends with the quote's first and last word, and needs at least 85% of the words (and at least three words). If it finds one,
+  the model's quote is **replaced by the document's own wording**, a note says so, and confidence drops one step, because a misquote is a sign the model was less careful.
+  The reviewer therefore never sees text that is not in the document. The cost: a repaired span can be longer than the model's quote (D01's is ten words, not five), and it can be wrong
+  about what the model meant. It cannot make a value appear without support in the text.
 - **Fail toward `unknown`, with a note.** A value that fails the catalog (wrong pattern, out of range, not an option) or has no findable quote becomes
-  `unknown` with a note that says why. Nothing is repaired silently. A missing or invalid confidence becomes `low` with a note.
+  `unknown` with a note that says why. Nothing is repaired silently: a repaired quote carries a note and a lower confidence. A missing or invalid confidence becomes `low` with a note.
 - **Fixtures are keyed by document id, not by prompt.** If they were keyed by a hash of the prompt, any catalog change would change the prompt and break replay.
   Keying by id lets replay re-validate the old answer against the new catalog, which is what the brief asks for.
 - **One request per document.** D08 is about 12,700 characters, well within the model's window, and one call keeps all
@@ -252,26 +259,34 @@ a table of every catalog field (match, differ, only in one document, unknown in 
 **Review actions (10 points).** Accept, reject, edit and undo per field through `PATCH /api/documents/{id}/cases/{caseIndex}/fields/{fieldId}`.
 An edit is validated against the catalog by the same validator the pipeline uses, so a value the catalog would refuse is refused with the reason, which is shown on the field. Decisions are stored in
 `reviews/<ID>.json`, not in `out/`, so reviewing never alters pipeline output and `replay.sh` stays reproducible. Edited values have a filled badge, a dashed edge and "Model said: ...".
-Progress is shown per case and per document. Limits: there is no login or reviewer identity (a decision records only a timestamp), concurrent reviewers are not handled
-(writes are serialised within one process), and a rejected value is only marked, not removed.
+Progress is shown per case and per document. Limits: there is no login or reviewer identity (a decision records only a timestamp), and a rejected value is only marked, not removed.
+
+**Two reviewers at once.** One server can be used by several reviewers. Every save is a read, change and write under one lock, so reviewers working on different fields never undo each other
+(a test runs 40 threads saving to one document while others read it, and checks that every decision is kept and the file is always valid). A file is written to a temporary name and then renamed, so a crash never leaves a half-written file.
+Two reviewers on the same field are caught: every save says which decision the screen was showing (`basedOn`), and if the field has changed since, the server refuses with a conflict (HTTP 409) instead of overwriting.
+The screen then loads the other reviewer's decision, shows it, and explains what happened; an open editor keeps what the reviewer typed. Idle screens also check for other reviewers' decisions every 8 seconds, but not while a reviewer is editing.
+I tried this for real: reviewer A opened the editor on a field, reviewer B accepted the same field through the API, and A's save was refused with the explanation and B's decision shown; in a second run, A sat idle and B's rejection appeared on A's screen.
+Limits: updates arrive by polling, not push, so there can be up to eight seconds of delay; the lock is in one server process, so running several servers on one `reviews/` folder is not safe; and there is no way to tell who made a decision.
 
 **Clicking a quote and keyboard (5 points).** Clicking a highlighted quote selects its field. `J` and `K` (or the arrow keys from the field list) move to the next or previous field in the order shown and follow the filter;
 `A` accepts and `R` rejects, each moving on to the next field; `E` edits. Shortcuts are ignored while typing in a control, and the hints are shown under the field list.
 Not done: undo by keyboard, and shortcuts for the case switcher or the filters.
 
-**How these were tested.** Backend: 64 offline tests, including the review endpoint with refusals and a check that `out/` is never modified, duplicate checking, and replay of the stretch documents.
-Frontend: 36 offline tests. I also ran the flow in a browser against the real backend: keyboard accept and reject, an out-of-range edit refused by the server with its message, a valid edit,
+**How these were tested.** Backend: 83 offline tests, including the review endpoint with refusals and conflicts, a check that `out/` is never modified, concurrent saves, duplicate checking, quote repair, and replay of the stretch documents.
+Frontend: 41 offline tests, including a conflict, a refused save that is not a conflict, and picking up another reviewer's decision. I also ran the flow in a browser against the real backend: keyboard accept and reject, an out-of-range edit refused by the server with its message, a valid edit,
 the S01 and S02 comparison, and S03.
 
 ## 6. What is missing or weak
 
 - **Stretch items: all four attempted, none scored.** See section 5. There are no reference answers for S01–S04 or for the duplicate pair, so the stretch results are my own reading, not checker output.
 - **No screen recording.**
-- **Checked in a browser, not by an automated test:** the dark theme and a 375px phone width both render correctly (stacked panes, no sideways scroll,
+- **Checked in a browser, not by an automated test:** the dark theme, a 375px phone width and tablet widths (768px and 1024px) all render correctly (stacked or two-column panes, no sideways scroll,
   legible badges), and keyboard use works: Tab moves from one field to the next and Enter or Space selects a field and highlights its quote.
-  Tablet widths and other browsers were not checked.
+  Other browsers were not checked: the Chrome connection available to me could not reach local servers.
+- **Two reviewers:** handled within one server (section 5), by polling and conflict detection, with no reviewer identity and no push updates.
 - **Single provider.** Only Gemini is implemented, behind `LlmClient`. Switching provider means adding a class and a case in `PipelineCli`.
 - **Score is not independent evidence.** See section 1: I saw the answers while tuning, and one run is one sample.
-- **Confidence is coarse.** Almost everything is high; see the calibration note in section 2.
+- **Confidence is coarse.** Almost everything is high; see the calibration note in section 2. The only calibration signal I added is that a repaired quote lowers confidence one step.
+- **S03 is flagged, not read.** The image-only PDF is marked `unsupported_format`; a vision model could read it, and I did not try.
 - **Dates in the UI:** a date control shows the viewer's locale format, so each date also shows its ISO value as text next to it.
 - **Windows:** `start.sh` and `replay.sh` need Git Bash or WSL. Java writes the pretty-printed JSON with the platform's line ending, so on Windows `out/` can be written with CRLF; JSON comparison ignores it.

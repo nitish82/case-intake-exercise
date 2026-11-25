@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api } from './api';
+import { api, ApiError } from './api';
 import { CompareView } from './components/CompareView';
 import { DocumentPane } from './components/DocumentPane';
 import { FieldPanel } from './components/FieldPanel';
 import { ErrorState, NoCaseState, Skeleton } from './components/States';
 import { TopBar } from './components/TopBar';
 import { useLoad } from './hooks';
-import { visibleFieldIds, withReview } from './lib/fields';
+import { countReviewed, reviewOf, sameReviews, visibleFieldIds, withReview } from './lib/fields';
 import type { QuoteSpan } from './lib/highlight';
 import type { Filter } from './lib/risk';
 import type { DocumentDetail, DocumentSummary, Reviews } from './types';
 
 const NO_REVIEWS: Reviews = { cases: {} };
+
+/** How often the screen looks for decisions other reviewers have made on the open document. */
+const REVIEW_POLL_MS = 8000;
 
 /** Keys that are typed into a control, where a shortcut letter must not be taken as a command. */
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -41,7 +44,7 @@ export function App() {
   const [caseIndex, setCaseIndex] = useState(0);
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
-  const [reviews, setReviews] = useState<Reviews>(NO_REVIEWS);
+  const [edited, setEdited] = useState<{ documentId: string; reviews: Reviews } | null>(null);
   const [progress, setProgress] = useState<Record<string, { reviewed: number; total: number }>>({});
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -59,10 +62,24 @@ export function App() {
 
   const detailData = detail.state === 'ready' ? detail.data : null;
 
-  // The server's decisions arrive with the document; after that they are updated as the reviewer acts.
-  useEffect(() => {
-    setReviews(detailData?.reviews ?? NO_REVIEWS);
-  }, [detailData]);
+  // The server's decisions arrive with the document and are what is shown until this reviewer acts or a refresh brings
+  // newer ones. They are derived here, not copied into state by an effect, so a decision already made never flashes
+  // as "undecided" while the document loads.
+  const reviews: Reviews = detailData
+    ? edited?.documentId === detailData.id
+      ? edited.reviews
+      : detailData.reviews
+    : NO_REVIEWS;
+  const updateReviews = useCallback(
+    (change: (current: Reviews) => Reviews) => {
+      if (!detailData) return;
+      setEdited((prev) => ({
+        documentId: detailData.id,
+        reviews: change(prev?.documentId === detailData.id ? prev.reviews : detailData.reviews),
+      }));
+    },
+    [detailData],
+  );
 
   const cases = detailData?.extraction.cases ?? [];
   const activeCase = cases[caseIndex];
@@ -80,27 +97,66 @@ export function App() {
     [catalogData, activeCase, filter],
   );
 
+  /** Loads the decisions the server holds now and shows them, with the progress they imply. */
+  const refreshReviews = useCallback(
+    async (documentId: string) => {
+      try {
+        const fresh = await api.reviews(documentId);
+        if (documentId !== detailData?.id) return; // The reviewer moved to another document meanwhile.
+        updateReviews((current) => (sameReviews(current, fresh) ? current : fresh));
+        if (catalogData) {
+          setProgress((prev) => ({
+            ...prev,
+            [documentId]: {
+              reviewed: countReviewed(fresh, catalogData),
+              total: prev[documentId]?.total ?? cases.length * catalogData.fields.length,
+            },
+          }));
+        }
+      } catch {
+        // A missed refresh is harmless: the next one, or the next save, will catch up.
+      }
+    },
+    [catalogData, cases.length, detailData, updateReviews],
+  );
+
+  // Other reviewers may be working on the same document: pick up their decisions while this reviewer is idle.
+  useEffect(() => {
+    if (!detailData) return undefined;
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'hidden' || busy || editingFieldId) return;
+      void refreshReviews(detailData.id);
+    }, REVIEW_POLL_MS);
+    return () => clearInterval(timer);
+  }, [detailData, busy, editingFieldId, refreshReviews]);
+
   const submitReview = useCallback(
     async (fieldId: string, action: 'accept' | 'reject' | 'edit' | 'clear', value?: unknown): Promise<boolean> => {
       if (!detailData) return false;
       setBusy(true);
       setReviewError(null);
+      // Say which decision this screen is showing, so a change made by someone else in the meantime is not overwritten.
+      const basedOn = reviewOf(reviews, caseIndex, fieldId)?.reviewed_at ?? '';
       try {
-        const result = await api.review({ documentId: detailData.id, caseIndex, fieldId, action, value });
-        setReviews((prev) => withReview(prev, caseIndex, fieldId, result.review));
+        const result = await api.review({ documentId: detailData.id, caseIndex, fieldId, action, value, basedOn });
+        updateReviews((current) => withReview(current, caseIndex, fieldId, result.review));
         setProgress((prev) => ({
           ...prev,
           [detailData.id]: { reviewed: result.reviewedFields, total: result.totalFields },
         }));
         return true;
       } catch (error: unknown) {
+        if (error instanceof ApiError && error.status === 409) {
+          // Someone else decided this field first. Show their decision, not ours.
+          await refreshReviews(detailData.id);
+        }
         setReviewError({ fieldId, message: error instanceof Error ? error.message : 'The review could not be saved' });
         return false;
       } finally {
         setBusy(false);
       }
     },
-    [detailData, caseIndex],
+    [detailData, caseIndex, reviews, refreshReviews, updateReviews],
   );
 
   /** Moves the selection through the fields as listed on screen, stopping at either end. */

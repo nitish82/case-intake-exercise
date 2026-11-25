@@ -28,8 +28,12 @@ public class ReviewController {
     static final String EDIT = "edit";
     static final String CLEAR = "clear";
 
-    /** The body of a PATCH. value is needed only for edit and is checked against the catalog. */
-    public record ReviewRequest(String action, JsonNode value) {
+    /**
+     * The body of a PATCH. value is needed only for edit and is checked against the catalog. basedOn is optional: the
+     * reviewed_at of the decision the reviewer was looking at ("" if none), so a change made by someone else in the
+     * meantime is refused (409) instead of being overwritten.
+     */
+    public record ReviewRequest(String action, JsonNode value, String basedOn) {
     }
 
     /** The decision now in force (null after clear) and how far the document's review has got. */
@@ -60,7 +64,12 @@ public class ReviewController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No field " + fieldId + " in the catalog"));
 
         ObjectNode decision = decision(field, request);
-        ObjectNode all = store.save(id, caseIndex, fieldId, decision);
+        ObjectNode all;
+        try {
+            all = store.save(id, caseIndex, fieldId, decision, request.basedOn());
+        } catch (ReviewStore.ConflictException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
+        }
 
         Set<String> fieldIds = catalog.fields().stream().map(Catalog.FieldDef::id).collect(Collectors.toSet());
         return new ReviewResult(decision, ReviewStore.reviewedCount(all, fieldIds), cases * catalog.fields().size());

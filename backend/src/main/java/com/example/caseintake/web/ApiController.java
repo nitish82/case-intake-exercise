@@ -61,6 +61,13 @@ public class ApiController {
         return new DocumentDetail(entry.id(), entry.text(), entry.extraction(), reviews.load(id));
     }
 
+    /** Just the reviewer's decisions, so a screen can pick up other reviewers' changes without reloading the text. */
+    @GetMapping("/documents/{id}/reviews")
+    public JsonNode reviews(@PathVariable String id) {
+        repository.find(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No document " + id));
+        return reviews.load(id);
+    }
+
     /** Groups of documents that describe the same case. */
     @GetMapping("/duplicates")
     public JsonNode duplicates() {

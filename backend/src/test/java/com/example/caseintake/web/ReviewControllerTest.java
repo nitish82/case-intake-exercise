@@ -94,8 +94,8 @@ class ReviewControllerTest {
 
     @Test
     void clearRemovesTheDecision() throws Exception {
-        mvc.perform(review("D05", 0, "country", "{\"action\":\"accept\"}")).andExpect(status().isOk());
-        mvc.perform(review("D05", 0, "country", "{\"action\":\"clear\"}"))
+        mvc.perform(review("D07", 0, "country", "{\"action\":\"accept\"}")).andExpect(status().isOk());
+        mvc.perform(review("D07", 0, "country", "{\"action\":\"clear\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.review").doesNotExist())
                 .andExpect(jsonPath("$.reviewedFields").value(0));
@@ -109,6 +109,38 @@ class ReviewControllerTest {
         mvc.perform(review("D01", 5, "patient_sex", "{\"action\":\"accept\"}")).andExpect(status().isNotFound());
         mvc.perform(review("NOPE", 0, "patient_sex", "{\"action\":\"accept\"}")).andExpect(status().isNotFound());
         mvc.perform(review("D06", 0, "patient_sex", "{\"action\":\"accept\"}")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aReviewerWhoSawAnOutOfDateFieldGetsAConflictAndNothingIsOverwritten() throws Exception {
+        // Reviewer A accepts the field; reviewer B still looks at it as undecided and tries to reject it.
+        mvc.perform(review("D05", 0, "report_date", "{\"action\":\"accept\",\"basedOn\":\"\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(review("D05", 0, "report_date", "{\"action\":\"reject\",\"basedOn\":\"\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(result -> assertThat(result.getResolvedException()).hasMessageContaining("changed by someone else"));
+        mvc.perform(get("/api/documents/D05/reviews"))
+                .andExpect(jsonPath("$.cases['0'].report_date.action").value("accept"));
+    }
+
+    @Test
+    void aReviewerWhoSawTheCurrentDecisionCanChangeIt() throws Exception {
+        String saved = mvc.perform(review("D05", 0, "event_outcome", "{\"action\":\"accept\",\"basedOn\":\"\"}"))
+                .andReturn().getResponse().getContentAsString();
+        String stamp = new com.fasterxml.jackson.databind.ObjectMapper().readTree(saved).path("review").path("reviewed_at").asText();
+
+        mvc.perform(review("D05", 0, "event_outcome", "{\"action\":\"reject\",\"basedOn\":\"" + stamp + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.review.action").value("reject"));
+    }
+
+    @Test
+    void reviewsCanBeFetchedOnTheirOwn() throws Exception {
+        mvc.perform(review("D08", 0, "country", "{\"action\":\"accept\"}")).andExpect(status().isOk());
+        mvc.perform(get("/api/documents/D08/reviews"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cases['0'].country.action").value("accept"));
+        mvc.perform(get("/api/documents/NOPE/reviews")).andExpect(status().isNotFound());
     }
 
     @Test
