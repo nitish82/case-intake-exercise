@@ -155,4 +155,41 @@ class ExtractorTest {
         assertThat(result.path("flags").path(0).asText()).isEqualTo("unsupported_format");
         assertThat(result.path("cases")).isEmpty();
     }
+
+    @Test
+    void aQuoteThatIsNotAnExactCopyIsRepairedToTheDocumentsWordingAndConfidenceDrops() {
+        // The model dropped "She attended the emergency department and": not an exact copy of the text.
+        String answer = oneCase("\"seriousness_criteria\":{\"status\":\"extracted\",\"value\":[\"hospitalization\"],"
+                + "\"confidence\":\"high\",\"quotes\":[\"she was admitted for observation\"]}");
+
+        JsonNode field = field(new Extractor(catalog, new StubLlm(answer)).extract("D01", d01), "seriousness_criteria");
+
+        assertThat(field.path("status").asText()).isEqualTo("extracted");
+        assertThat(field.path("confidence").asText()).as("one step below what the model claimed").isEqualTo("medium");
+        assertThat(field.path("note").asText()).contains("not an exact copy");
+        JsonNode p = field.path("provenance").path(0);
+        String atPosition = d01.substring(p.path("start").asInt(), p.path("end").asInt());
+        assertThat(p.path("quote").asText()).as("the document's own wording").isEqualTo(atPosition);
+        assertThat(atPosition).contains("admitted for observation");
+    }
+
+    @Test
+    void aQuoteThatIsNotInTheDocumentAtAllIsStillRefused() {
+        String answer = oneCase("\"seriousness_criteria\":{\"status\":\"extracted\",\"value\":[\"death\"],"
+                + "\"confidence\":\"high\",\"quotes\":[\"the patient died in intensive care after cardiac arrest\"]}");
+
+        JsonNode field = field(new Extractor(catalog, new StubLlm(answer)).extract("D01", d01), "seriousness_criteria");
+
+        assertThat(field.path("status").asText()).isEqualTo("unknown");
+        assertThat(field.path("note").asText()).contains("no quote");
+    }
+
+    @Test
+    void anExactQuoteKeepsItsConfidence() {
+        String answer = oneCase("\"patient_sex\":{\"status\":\"extracted\",\"value\":\"female\","
+                + "\"confidence\":\"high\",\"quotes\":[\"54-year-old woman\"]}");
+        JsonNode sex = field(new Extractor(catalog, new StubLlm(answer)).extract("D01", d01), "patient_sex");
+        assertThat(sex.path("confidence").asText()).isEqualTo("high");
+        assertThat(sex.has("note")).isFalse();
+    }
 }

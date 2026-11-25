@@ -100,13 +100,22 @@ public final class ResultAssembler {
         }
         ArrayNode provenance = MAPPER.createArrayNode();
         List<String> missing = new ArrayList<>();
+        boolean adjusted = false;
         for (JsonNode quote : answer.path("quotes")) {
             Optional<QuoteLocator.Span> span = quote.isTextual() ? locator.find(quote.asText()) : Optional.empty();
+            boolean repaired = false;
+            if (span.isEmpty() && quote.isTextual()) {
+                // Not an exact copy. Accept it only if the same words are in order in one short stretch of the
+                // document, and then show the document's own wording instead of the model's.
+                span = locator.findApproximate(quote.asText());
+                repaired = span.isPresent();
+            }
             if (span.isPresent()) {
                 ObjectNode p = provenance.addObject();
-                p.put("quote", quote.asText());
+                p.put("quote", repaired ? locator.textOf(span.get()) : quote.asText());
                 p.put("start", span.get().start());
                 p.put("end", span.get().end());
+                adjusted |= repaired;
             } else {
                 missing.add(quote.asText());
             }
@@ -123,6 +132,10 @@ public final class ResultAssembler {
             note = join(note, "model gave no valid confidence; set to low");
             confidence = CONFIDENCE_LOW;
         }
+        if (adjusted) {
+            confidence = oneStepLower(confidence);
+            note = join(note, "the quote was not an exact copy; it was matched to the document's own wording and confidence was lowered one step");
+        }
         result.put("confidence", confidence);
         result.set("provenance", provenance);
         if (!missing.isEmpty()) {
@@ -132,6 +145,12 @@ public final class ResultAssembler {
             result.put("note", note);
         }
         return result;
+    }
+
+    private String oneStepLower(String confidence) {
+        List<String> levels = catalog.confidenceLevels();
+        int at = levels.indexOf(confidence);
+        return at < 0 ? confidence : levels.get(Math.min(at + 1, levels.size() - 1));
     }
 
     private static ObjectNode conflict(JsonNode answer) {
