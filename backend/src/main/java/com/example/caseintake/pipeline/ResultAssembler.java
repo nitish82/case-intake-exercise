@@ -80,7 +80,8 @@ public final class ResultAssembler {
 
     private ObjectNode assembleField(Catalog.FieldDef field, JsonNode answer, QuoteLocator locator) {
         if (answer.isMissingNode() || !answer.isObject()) {
-            return unknown("the model did not return this field");
+            return unknown("no value for this field in the model answer (a field added to the catalog after the "
+                    + "model was called has no recording)");
         }
         String status = answer.path("status").asText("");
         return switch (status) {

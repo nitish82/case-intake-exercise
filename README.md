@@ -1,0 +1,100 @@
+# Case intake exercise
+
+A language model reads reports about side effects of medicines and fills in the fields of a field catalog. Each value
+carries the quote it came from and the position of that quote. A reviewer then checks every value against the source
+document in a web screen.
+
+- **Pipeline** (Java 21, Spring Boot 3.5): reads `documents/`, calls a model, writes `out/<ID>.json`.
+- **API** (Spring Boot): serves the catalog, the documents and the committed outputs. No database.
+- **Review UI** (React 19, TypeScript, Vite): document and fields side by side, quotes highlighted.
+
+Results, decisions and the checker output are in [NOTES.md](NOTES.md).
+
+## Requirements
+
+JDK 21 and Node 20 or newer. The `.sh` scripts need a POSIX shell: Git Bash or WSL on Windows. `./mvnw` downloads
+Maven itself and `npm install` fetches the UI dependencies, so the first run needs network. After that, nothing here
+needs network or an API key.
+
+## Start everything, no key needed
+
+```bash
+./start.sh
+```
+
+This builds the backend, installs the UI dependencies, and starts the API on <http://localhost:8080> and the UI on
+<http://localhost:5173>. Open the UI address. It shows the committed outputs in `out/`. Stop with Ctrl+C.
+
+Start the backend from the repository root: it finds `catalog/`, `documents/` and `out/` relative to where it runs
+(override with `--app.catalog=`, `--app.documents=`, `--app.out=`).
+
+## Rebuild `out/` from the recordings, no key and no network
+
+```bash
+./replay.sh                      # uses catalog/field_catalog.json
+./replay.sh path/to/catalog.json # replay against another catalog
+```
+
+`replay.sh` answers every model call from `fixtures/` and runs the full pipeline. The prompt is still built, but the
+replay client ignores it and returns the recorded answer; parsing, catalog validation, quote location and output
+writing all run. With a changed catalog, a
+recorded value that no longer passes, and a field the recordings do not cover, come out `unknown` with a note that
+says why.
+
+## Run the pipeline with a key
+
+Provider: **Google Gemini**, model **`gemini-2.5-flash`** (free tier is enough). Get a key from Google AI Studio and
+put it in the environment. The key is never read from a file or an option, and it is never written to `fixtures/`.
+
+```bash
+export GEMINI_API_KEY=...           # PowerShell: $env:GEMINI_API_KEY = "..."
+cd backend && ./mvnw -q package -DskipTests && cd ..
+java -jar backend/target/caseintake.jar pipeline run                 # all documents
+java -jar backend/target/caseintake.jar pipeline run --only D01,D02  # some documents
+```
+
+Options: `--catalog FILE --documents DIR --out DIR --fixtures DIR --only IDS --model NAME --min-interval-ms N`.
+Every request and response is recorded in `fixtures/<ID>.json`, and `out/` is rewritten.
+
+Free tiers limit requests per minute. The client waits between calls (6 seconds by default) and retries 429 and 5xx
+answers with exponential backoff, honouring `Retry-After`.
+
+To use another provider, implement `LlmClient` (one method) and select it in `PipelineCli`.
+
+## Tests and checks
+
+```bash
+cd backend && ./mvnw test           # 48 tests, offline
+cd frontend && npm test             # 18 tests, offline
+cd frontend && npx tsc --noEmit     # type check
+python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
+```
+
+## API
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api/catalog` | The catalog the UI renders from |
+| `GET /api/documents` | Id, title, number of cases and flags of each document |
+| `GET /api/documents/{id}` | The document text and its extraction output |
+
+## Layout
+
+```
+catalog/      field_catalog.json: the only definition of fields, types, options and validation
+documents/    source texts (D01-D08, stretch/)
+schema/       output schemas and an example
+answers/      reference answers for D01, D02, D03, D05
+fixtures/     recorded model exchanges, one file per document
+out/          pipeline output, one file per document
+backend/      Spring Boot: catalog/, llm/, pipeline/, web/
+frontend/     React UI
+docs/         the UI design prompt
+```
+
+## How the catalog drives everything
+
+Add a field to `catalog/field_catalog.json` using an existing type (`string`, `integer`, `number`, `date`, `coded`,
+`coded_multi`, `string_list`) and existing validation keys (`pattern`, `min`, `max`). The prompt, the validator, the
+API and the UI all read the catalog, so the new field appears with no code change. After a live `pipeline run`, the
+model fills it; under `replay.sh` it is `unknown` because nothing was recorded for it.
