@@ -2,6 +2,7 @@
 
 Provider and model used for the outputs in `out/`: **Gemini, `gemini-2.5-flash`**, temperature 0, except S03 (read from an image) and the duplicate check, which used
 **`gemini-3.5-flash`** because the free tier allows only 20 requests a day per model and 2.5's allowance was spent. Each output file records its own model.
+The pipeline also supports **Claude** (now the default provider); no recorded output in this repository came from it yet.
 
 ## 1. Checker output on the four documents with answers
 
@@ -169,7 +170,7 @@ add severity from its own judgment and to reserve "high" for stated values, D03'
   Keying by id lets replay re-validate the old answer against the new catalog, which is what the brief asks for.
 - **One request per document.** D08 is about 12,700 characters, well within the model's window, and one call keeps all
   of a patient's facts together. I did not chunk; the cost is that a very long document would need a design change.
-- **Rate limits.** A pacing client keeps a gap between calls, and the Gemini client retries 429 and 5xx with exponential backoff and `Retry-After`.
+- **Rate limits.** A pacing client keeps a gap between calls, and the provider clients (Gemini and Claude, sharing one base class) retry 429 and 5xx with exponential backoff and `Retry-After`.
   A local fake server tests the retry, so no network is needed.
 - **Prompt injection.** The document is fenced in `<document>` tags, the system prompt says anything inside it is data, and the model's answer is
   treated as untrusted input: it is parsed, validated against the catalog and its quotes are checked against the text.
@@ -187,7 +188,7 @@ add severity from its own judgment and to reserve "high" for stated values, D03'
 
 I used **Claude Code** (Claude Sonnet 5.5) in the Claude desktop app for essentially all of the code, tests and documents in this repository,
 working step by step: catalog and validator, then the LLM layer, then the pipeline, then the API, then the UI. After each step it ran the build and tests
-(`./mvnw test`, `npm test`, `tsc`) and committed. The pipeline's model calls use **Gemini 2.5 Flash**.
+(`./mvnw test`, `npm test`, `tsc`) and committed. The recorded model calls used **Gemini** (see the first line of this file); the pipeline can also call Claude.
 
 What I checked and corrected rather than accepted:
 - Spring Initializr now only offers Spring Boot 4. The brief says Boot 3, so the project is pinned to Boot 3.5.7 and its starters were changed to the Boot 3 names.
@@ -283,7 +284,7 @@ Limits: updates arrive by polling, not push, so there can be up to eight seconds
 `A` accepts and `R` rejects, each moving on to the next field; `E` edits. Shortcuts are ignored while typing in a control, and the hints are shown under the field list.
 Not done: undo by keyboard, and shortcuts for the case switcher or the filters.
 
-**How these were tested.** Backend: 95 offline tests, including the review endpoint with refusals and conflicts, a check that `out/` is never modified, concurrent saves, duplicate checking, quote repair, the transcriber (attachment sent, file written, fixture records no bytes), and replay of the stretch documents.
+**How these were tested.** Backend: 105 offline tests, including the review endpoint with refusals and conflicts, a check that `out/` is never modified, concurrent saves, duplicate checking, quote repair, the transcriber (attachment sent, file written, fixture records no bytes), the Claude client against a fake API, and replay of the stretch documents.
 Frontend: 42 offline tests, including a conflict, a refused save that is not a conflict, and picking up another reviewer's decision. I also ran the flow in a browser against the real backend: keyboard accept and reject, an out-of-range edit refused by the server with its message, a valid edit,
 the S01 and S02 comparison, and the transcribed S03 with its warning and PDF link.
 
@@ -295,7 +296,10 @@ the S01 and S02 comparison, and the transcribed S03 with its warning and PDF lin
   legible badges), and keyboard use works: Tab moves from one field to the next and Enter or Space selects a field and highlights its quote.
   Other browsers were not checked: the Chrome connection available to me could not reach local servers.
 - **Two reviewers:** handled within one server (section 5), by polling and conflict detection, with no reviewer identity and no push updates.
-- **Single provider.** Only Gemini is implemented, behind `LlmClient`. Switching provider means adding a class and a case in `PipelineCli`.
+- **Two providers, one of them unproven live.** Gemini and Claude both sit behind `LlmClient`, and switching is the `--provider` option. Every recorded output came from Gemini.
+  The Claude client is tested offline against a fake of the Anthropic API (headers, request shape, PDF as a document block, truncation, retries), but I have not run it against the real API,
+  so details I could not check (for example that the chosen default model name is accepted, and `max_tokens` of 16,000) are unverified. Claude has no JSON mode here, so the JSON answer relies on
+  the prompt, the fence stripping and the one parse retry that already exist. Switching providers will change some extracted values and confidences.
 - **Score is not independent evidence.** See section 1: I saw the answers while tuning, and one run is one sample.
 - **Confidence is coarse.** Almost everything is high; see the calibration note in section 2. The only calibration signal I added is that a repaired quote lowers confidence one step.
 - **S03 is read by a model, from one clean page.** Handwriting and poor scans are untested, and a misreading would carry into the extraction; the UI warns and links the original.

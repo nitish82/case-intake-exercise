@@ -44,17 +44,30 @@ says why.
 
 ## Run the pipeline with a key
 
-Provider: **Google Gemini**. `out/` was produced by **`gemini-2.5-flash`**, except the reading of the scanned document S03 and the
-duplicate check, which used **`gemini-3.5-flash`** because the free tier of 2.5 allows only 20 requests a day per model and that day's
-allowance was used up (each output file records its model). Get a key from Google AI Studio and put it in the environment. The key is never read from a file or an option, and it is never written to `fixtures/`.
+Two providers sit behind the `LlmClient` interface, chosen with `--provider claude|gemini`:
+
+| Provider | Default model | Key (environment variable) |
+|---|---|---|
+| **`claude`** (the default) | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
+| `gemini` | `gemini-2.5-flash` | `GEMINI_API_KEY` |
+
+The key is never read from a file or an option, and it is never written to `fixtures/`.
+
+**What the committed `out/` and `fixtures/` came from.** They were recorded with **Gemini**: `gemini-2.5-flash` for the documents, and `gemini-3.5-flash`
+for the reading of the scanned document S03 and the duplicate check, because the free tier of 2.5 allows only 20 requests a day per model and that day's
+allowance was used up. Each output file records its own model. The Claude client is tested offline against a fake of the Anthropic API
+but has not been run against the real API for these recordings. Replay does not depend on the provider: it only reads `fixtures/`.
 
 ```bash
-export GEMINI_API_KEY=...           # PowerShell: $env:GEMINI_API_KEY = "..."
+export ANTHROPIC_API_KEY=...        # PowerShell: $env:ANTHROPIC_API_KEY = "..."
 cd backend && ./mvnw -q package -DskipTests && cd ..
 java -jar backend/target/caseintake.jar pipeline run                 # all documents
 java -jar backend/target/caseintake.jar pipeline run --only D01,D02  # some documents
 java -jar backend/target/caseintake.jar pipeline duplicates          # only the duplicate check, over out/
 java -jar backend/target/caseintake.jar pipeline transcribe          # read image-only PDFs with a vision model
+
+# the same with Gemini instead (needs GEMINI_API_KEY)
+java -jar backend/target/caseintake.jar pipeline run --provider gemini --model gemini-3.5-flash
 ```
 
 `pipeline run` reads `documents/` and `documents/stretch/`, then asks the model which documents describe the same case
@@ -67,19 +80,20 @@ adds the flag `transcribed_from_image` to its output. The UI shows a warning wit
 A PDF with no text file and no transcription is written as `unsupported_format` with no cases, and no model is called for it.
 An existing transcription is not redone: delete the file to transcribe again. A text file that came with a document is never replaced by a transcription.
 
-Options: `--catalog FILE --documents DIR --out DIR --fixtures DIR --only IDS --model NAME --min-interval-ms N`.
+Options: `--catalog FILE --documents DIR --out DIR --fixtures DIR --only IDS --provider claude|gemini --model NAME --min-interval-ms N`.
 Every request and response is recorded in `fixtures/<ID>.json`, and `out/` is rewritten.
 
-Free tiers limit requests per minute and per day. The client waits between calls (6 seconds by default) and retries 429 and 5xx
-answers with exponential backoff, honouring `Retry-After`. A per-day limit is not retried (waiting would not help): the run stops and
+Providers limit requests per minute, and free tiers per day. The client waits between calls (1 second for Claude, 6 seconds for Gemini by default)
+and retries 429 and 5xx answers (Claude's 529 overload included) with exponential backoff, honouring `Retry-After`. A per-day limit is not retried (waiting would not help): the run stops and
 the error says which quota was used up. In that case wait for the reset or pass `--model` with another model your key can use.
 
-To use another provider, implement `LlmClient` (one method) and select it in `PipelineCli`.
+To add another provider, extend `HttpLlmClient` (it brings the retrying and the error reporting; a provider only builds its request and reads its answer)
+and add a case in `PipelineCli`.
 
 ## Tests and checks
 
 ```bash
-cd backend && ./mvnw test           # 95 tests, offline
+cd backend && ./mvnw test           # 105 tests, offline
 cd frontend && npm test             # 42 tests, offline
 cd frontend && npx tsc --noEmit     # type check
 python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
