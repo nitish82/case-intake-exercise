@@ -1,0 +1,156 @@
+package com.example.caseintake.pipeline;
+
+import com.example.caseintake.catalog.Catalog;
+import com.example.caseintake.catalog.ValueValidator;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Turns the model's answer into the output document. The catalog decides which fields exist and what is valid.
+ * A value is kept only if it passes the catalog and at least one of its quotes is found in the text; otherwise
+ * the field becomes unknown with a note that says why. Nothing is repaired silently.
+ */
+public final class ResultAssembler {
+
+    public static final String STATUS_EXTRACTED = "extracted";
+    public static final String STATUS_UNKNOWN = "unknown";
+    public static final String STATUS_CONFLICT = "conflict";
+    public static final String CONFIDENCE_LOW = "low";
+
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    private final Catalog catalog;
+
+    public ResultAssembler(Catalog catalog) {
+        this.catalog = catalog;
+    }
+
+    public ObjectNode assemble(String documentId, String documentText, JsonNode modelAnswer, String modelName) {
+        QuoteLocator locator = new QuoteLocator(documentText);
+        ObjectNode out = MAPPER.createObjectNode();
+        out.put("document_id", documentId);
+        out.put("catalog_version", catalog.catalogVersion());
+        out.put("model", modelName);
+
+        ArrayNode flags = out.putArray("flags");
+        for (JsonNode flag : modelAnswer.path("flags")) {
+            if (flag.isTextual() && !flag.asText().isBlank()) {
+                flags.add(flag.asText());
+            }
+        }
+
+        ArrayNode cases = out.putArray("cases");
+        int index = 0;
+        for (JsonNode modelCase : modelAnswer.path("cases")) {
+            cases.add(assembleCase(index++, modelCase, locator));
+        }
+        return out;
+    }
+
+    public ObjectNode unsupportedDocument(String documentId, String modelName, String reason) {
+        ObjectNode out = MAPPER.createObjectNode();
+        out.put("document_id", documentId);
+        out.put("catalog_version", catalog.catalogVersion());
+        out.put("model", modelName);
+        out.putArray("flags").add("unsupported_format").add(reason);
+        out.putArray("cases");
+        return out;
+    }
+
+    private ObjectNode assembleCase(int index, JsonNode modelCase, QuoteLocator locator) {
+        ObjectNode result = MAPPER.createObjectNode();
+        result.put("case_index", index);
+        String label = modelCase.path("label").asText("");
+        if (!label.isBlank()) {
+            result.put("label", label);
+        }
+        ObjectNode fields = result.putObject("fields");
+        JsonNode modelFields = modelCase.path("fields");
+        for (Catalog.FieldDef field : catalog.fields()) {
+            fields.set(field.id(), assembleField(field, modelFields.path(field.id()), locator));
+        }
+        return result;
+    }
+
+    private ObjectNode assembleField(Catalog.FieldDef field, JsonNode answer, QuoteLocator locator) {
+        if (answer.isMissingNode() || !answer.isObject()) {
+            return unknown("the model did not return this field");
+        }
+        String status = answer.path("status").asText("");
+        return switch (status) {
+            case STATUS_EXTRACTED -> extracted(field, answer, locator);
+            case STATUS_CONFLICT -> conflict(answer);
+            case STATUS_UNKNOWN -> unknown(answer.path("note").asText(null));
+            default -> unknown("the model returned an invalid status '" + status + "'");
+        };
+    }
+
+    private ObjectNode extracted(Catalog.FieldDef field, JsonNode answer, QuoteLocator locator) {
+        JsonNode value = answer.get("value");
+        Optional<String> problem = ValueValidator.problem(field, value);
+        if (problem.isPresent()) {
+            return unknown("model value " + value + " rejected: " + problem.get());
+        }
+        ArrayNode provenance = MAPPER.createArrayNode();
+        List<String> missing = new ArrayList<>();
+        for (JsonNode quote : answer.path("quotes")) {
+            Optional<QuoteLocator.Span> span = quote.isTextual() ? locator.find(quote.asText()) : Optional.empty();
+            if (span.isPresent()) {
+                ObjectNode p = provenance.addObject();
+                p.put("quote", quote.asText());
+                p.put("start", span.get().start());
+                p.put("end", span.get().end());
+            } else {
+                missing.add(quote.asText());
+            }
+        }
+        if (provenance.isEmpty()) {
+            return unknown("no quote for value " + value + " was found in the document");
+        }
+        ObjectNode result = MAPPER.createObjectNode();
+        result.put("status", STATUS_EXTRACTED);
+        result.set("value", value);
+        String note = answer.path("note").asText("");
+        String confidence = answer.path("confidence").asText("");
+        if (!catalog.confidenceLevels().contains(confidence)) {
+            note = join(note, "model gave no valid confidence; set to low");
+            confidence = CONFIDENCE_LOW;
+        }
+        result.put("confidence", confidence);
+        result.set("provenance", provenance);
+        if (!missing.isEmpty()) {
+            note = join(note, "some quotes were not found in the document and were dropped");
+        }
+        if (!note.isBlank()) {
+            result.put("note", note);
+        }
+        return result;
+    }
+
+    private static ObjectNode conflict(JsonNode answer) {
+        ObjectNode result = MAPPER.createObjectNode();
+        result.put("status", STATUS_CONFLICT);
+        String note = answer.path("note").asText("");
+        result.put("note", note.isBlank() ? "the model reported a conflict without listing the candidates" : note);
+        return result;
+    }
+
+    private static ObjectNode unknown(String note) {
+        ObjectNode result = MAPPER.createObjectNode();
+        result.put("status", STATUS_UNKNOWN);
+        if (note != null && !note.isBlank()) {
+            result.put("note", note);
+        }
+        return result;
+    }
+
+    private static String join(String a, String b) {
+        return a == null || a.isBlank() ? b : a + "; " + b;
+    }
+}
