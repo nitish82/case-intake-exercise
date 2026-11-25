@@ -2,6 +2,6 @@
   "groups" : [ {
     "document_ids" : [ "S01", "S02" ],
     "confidence" : "high",
-    "reason" : "Patient E.W. experienced nausea, dizziness, and bradycardia due to digoxin on 2026-02-13."
+    "reason" : "Both documents describe the same 81-year-old female patient E.W. in Germany experiencing digoxin toxicity with bradycardia, nausea, and dizziness."
   } ]
 }

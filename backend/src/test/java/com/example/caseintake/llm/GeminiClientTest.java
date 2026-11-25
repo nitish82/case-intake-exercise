@@ -23,8 +23,10 @@ class GeminiClientTest {
     private HttpServer server;
     private final AtomicInteger calls = new AtomicInteger();
     private final AtomicReference<String> keyHeader = new AtomicReference<>();
+    private final AtomicReference<String> lastBody = new AtomicReference<>();
     private final AtomicInteger failuresBeforeSuccess = new AtomicInteger();
     private volatile int failureStatus = 429;
+    private volatile String failureBody = "{}";
 
     @BeforeEach
     void start() throws IOException {
@@ -32,9 +34,9 @@ class GeminiClientTest {
         server.createContext("/", exchange -> {
             calls.incrementAndGet();
             keyHeader.set(exchange.getRequestHeaders().getFirst("x-goog-api-key"));
-            exchange.getRequestBody().readAllBytes();
+            lastBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             boolean fail = failuresBeforeSuccess.getAndDecrement() > 0;
-            byte[] body = (fail ? "{}" : OK_BODY).getBytes(StandardCharsets.UTF_8);
+            byte[] body = (fail ? failureBody : OK_BODY).getBytes(StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(fail ? failureStatus : 200, body.length);
             exchange.getResponseBody().write(body);
             exchange.close();
@@ -75,6 +77,34 @@ class GeminiClientTest {
                 .isInstanceOf(LlmException.class)
                 .hasMessageContaining("429");
         assertThat(calls.get()).isEqualTo(3);
+    }
+
+    @Test
+    void aDailyQuotaIsNotRetriedAndTheProviderExplanationIsKept() {
+        failuresBeforeSuccess.set(10);
+        failureBody = "{\"error\":{\"message\":\"You exceeded your current quota. Quota exceeded for metric: requests, "
+                + "limit: 20\\nPlease retry in 18h59m.\",\"details\":[{\"quotaId\":\"GenerateRequestsPerDayPerProjectPerModel-FreeTier\"}]}}";
+        assertThatThrownBy(() -> client(6).complete(new LlmRequest("D01", "sys", "usr")))
+                .isInstanceOf(LlmException.class)
+                .hasMessageContaining("429")
+                .hasMessageContaining("exceeded your current quota");
+        assertThat(calls.get()).as("waiting would not help, so it fails at once").isEqualTo(1);
+    }
+
+    @Test
+    void sendsAnAttachmentInlineAndAsksForPlainTextWhenNotJson() {
+        LlmRequest.Attachment pdf = new LlmRequest.Attachment("s.pdf", "application/pdf", new byte[] {1, 2, 3});
+        client(1).complete(new LlmRequest("S03-transcription", "sys", "read it", java.util.List.of(pdf), false));
+
+        assertThat(lastBody.get()).contains("\"inlineData\"").contains("application/pdf")
+                .contains(java.util.Base64.getEncoder().encodeToString(new byte[] {1, 2, 3}));
+        assertThat(lastBody.get()).as("plain text answer, so no JSON response type").doesNotContain("responseMimeType");
+    }
+
+    @Test
+    void aJsonRequestAsksForAJsonAnswer() {
+        client(1).complete(new LlmRequest("D01", "sys", "usr"));
+        assertThat(lastBody.get()).contains("responseMimeType");
     }
 
     @Test

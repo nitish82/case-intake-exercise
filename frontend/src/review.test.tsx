@@ -232,3 +232,20 @@ describe('documents that could not be read', () => {
     expect(screen.getByText(/this document has no text layer/)).toBeInTheDocument();
   });
 });
+
+describe('documents read from an image', () => {
+  it('warns that the text is a transcription and links to the original PDF', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText('A text field');
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Document' }), 'X5');
+    const note = await screen.findByRole('note');
+    expect(note).toHaveTextContent('Transcribed from an image by a model');
+    expect(within(note).getByRole('link', { name: 'original PDF' })).toHaveAttribute(
+      'href',
+      '/api/documents/X5/original',
+    );
+  });
+});

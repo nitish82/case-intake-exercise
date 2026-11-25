@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -15,8 +16,16 @@ import java.util.Optional;
  */
 public class FixtureStore {
 
-    /** A recorded exchange. */
-    public record Exchange(String exchangeId, String model, String system, String user, String response) {
+    /**
+     * A recorded exchange. attachments describes any files the model was shown (name, type, size, fingerprint); the
+     * files themselves are not stored. Fixtures recorded before attachments existed have none.
+     */
+    public record Exchange(String exchangeId, String model, String system, String user, String response,
+                           List<String> attachments) {
+
+        public Exchange {
+            attachments = attachments == null ? List.of() : List.copyOf(attachments);
+        }
     }
 
     private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);

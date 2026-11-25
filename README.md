@@ -44,8 +44,9 @@ says why.
 
 ## Run the pipeline with a key
 
-Provider: **Google Gemini**, model **`gemini-2.5-flash`** (free tier is enough). Get a key from Google AI Studio and
-put it in the environment. The key is never read from a file or an option, and it is never written to `fixtures/`.
+Provider: **Google Gemini**. `out/` was produced by **`gemini-2.5-flash`**, except the reading of the scanned document S03 and the
+duplicate check, which used **`gemini-3.5-flash`** because the free tier of 2.5 allows only 20 requests a day per model and that day's
+allowance was used up (each output file records its model). Get a key from Google AI Studio and put it in the environment. The key is never read from a file or an option, and it is never written to `fixtures/`.
 
 ```bash
 export GEMINI_API_KEY=...           # PowerShell: $env:GEMINI_API_KEY = "..."
@@ -53,25 +54,33 @@ cd backend && ./mvnw -q package -DskipTests && cd ..
 java -jar backend/target/caseintake.jar pipeline run                 # all documents
 java -jar backend/target/caseintake.jar pipeline run --only D01,D02  # some documents
 java -jar backend/target/caseintake.jar pipeline duplicates          # only the duplicate check, over out/
+java -jar backend/target/caseintake.jar pipeline transcribe          # read image-only PDFs with a vision model
 ```
 
 `pipeline run` reads `documents/` and `documents/stretch/`, then asks the model which documents describe the same case
-and writes `out/duplicates.json`. A document that exists only as an image PDF (S03) is written as `unsupported_format`
-with no cases, and no model is called for it. A run limited with `--only` skips the duplicate check.
+and writes `out/duplicates.json`. A run limited with `--only` skips the duplicate check.
+
+**Image-only PDFs (S03).** `pipeline transcribe` sends each PDF that has no text file to the model as an image and writes what it reads to
+`documents/stretch/transcribed/<ID>.txt`, recording the exchange in `fixtures/<ID>-transcription.json` (which names the PDF sent and its
+SHA-256, not its bytes). `pipeline run` then treats that text like any other document, so quote positions point into the transcription, and
+adds the flag `transcribed_from_image` to its output. The UI shows a warning with a link to the original PDF, because a transcription can contain misreadings.
+A PDF with no text file and no transcription is written as `unsupported_format` with no cases, and no model is called for it.
+An existing transcription is not redone: delete the file to transcribe again. A text file that came with a document is never replaced by a transcription.
 
 Options: `--catalog FILE --documents DIR --out DIR --fixtures DIR --only IDS --model NAME --min-interval-ms N`.
 Every request and response is recorded in `fixtures/<ID>.json`, and `out/` is rewritten.
 
-Free tiers limit requests per minute. The client waits between calls (6 seconds by default) and retries 429 and 5xx
-answers with exponential backoff, honouring `Retry-After`.
+Free tiers limit requests per minute and per day. The client waits between calls (6 seconds by default) and retries 429 and 5xx
+answers with exponential backoff, honouring `Retry-After`. A per-day limit is not retried (waiting would not help): the run stops and
+the error says which quota was used up. In that case wait for the reset or pass `--model` with another model your key can use.
 
 To use another provider, implement `LlmClient` (one method) and select it in `PipelineCli`.
 
 ## Tests and checks
 
 ```bash
-cd backend && ./mvnw test           # 83 tests, offline
-cd frontend && npm test             # 41 tests, offline
+cd backend && ./mvnw test           # 95 tests, offline
+cd frontend && npm test             # 42 tests, offline
 cd frontend && npx tsc --noEmit     # type check
 python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
 ```
@@ -84,6 +93,7 @@ python tools/check.py --catalog catalog/field_catalog.json --answers answers --o
 | `GET /api/documents` | Id, title, number of cases, flags and review progress of each document |
 | `GET /api/documents/{id}` | The document text, its extraction output and the reviewer's decisions so far |
 | `GET /api/documents/{id}/reviews` | Just the reviewer's decisions (the screen polls this) |
+| `GET /api/documents/{id}/original` | The document's original PDF, for checking a transcription against it |
 | `GET /api/duplicates` | Groups of documents that describe the same case |
 | `PATCH /api/documents/{id}/cases/{caseIndex}/fields/{fieldId}` | Record a decision: body `{"action":"accept"}`, `reject`, `clear`, or `{"action":"edit","value":...}` |
 

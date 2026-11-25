@@ -2,13 +2,19 @@ package com.example.caseintake.web;
 
 import com.example.caseintake.catalog.Catalog;
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -59,6 +65,16 @@ public class ApiController {
         DocumentRepository.Entry entry = repository.find(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No document " + id));
         return new DocumentDetail(entry.id(), entry.text(), entry.extraction(), reviews.load(id));
+    }
+
+    /** The document as it came, when it came as a PDF: the thing to check a transcription against. */
+    @GetMapping(value = "/documents/{id}/original", produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> original(@PathVariable String id) throws IOException {
+        Path pdf = repository.originalPdf(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No original PDF for " + id));
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + id + ".pdf\"")
+                .body(Files.readAllBytes(pdf));
     }
 
     /** Just the reviewer's decisions, so a screen can pick up other reviewers' changes without reloading the text. */

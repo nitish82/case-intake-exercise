@@ -6,6 +6,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -58,14 +59,23 @@ class ApiControllerTest {
     }
 
     @Test
-    void stretchDocumentsAreListedAndAnImageOnlyPdfIsFlaggedWithNoText() throws Exception {
+    void stretchDocumentsAreListedAndATranscribedImageIsFlaggedAndHasItsTextAndOriginal() throws Exception {
         mvc.perform(get("/api/documents"))
                 .andExpect(jsonPath("$[?(@.id=='S01')].caseCount").value(1))
-                .andExpect(jsonPath("$[?(@.id=='S03')].caseCount").value(0))
-                .andExpect(jsonPath("$[?(@.id=='S03')].flags[0]").value("unsupported_format"));
+                .andExpect(jsonPath("$[?(@.id=='S03')].caseCount").value(1))
+                .andExpect(jsonPath("$[?(@.id=='S03')].flags[0]").value("transcribed_from_image"));
         mvc.perform(get("/api/documents/S03"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.text").value(""));
+                .andExpect(jsonPath("$.text").value(org.hamcrest.Matchers.containsString("Enalapril 10 mg")));
+        mvc.perform(get("/api/documents/S03/original"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                        .contentType("application/pdf"))
+                .andExpect(result -> assertThat(new String(result.getResponse().getContentAsByteArray(), 0, 5,
+                        java.nio.charset.StandardCharsets.US_ASCII)).isEqualTo("%PDF-"));
+        // Every document of the exercise comes with a PDF, so the original is available for any of them.
+        mvc.perform(get("/api/documents/D01/original")).andExpect(status().isOk());
+        mvc.perform(get("/api/documents/NOPE/original")).andExpect(status().isNotFound());
         mvc.perform(get("/api/documents/S01"))
                 .andExpect(jsonPath("$.text").value(org.hamcrest.Matchers.containsString("digoxin")));
     }

@@ -24,6 +24,7 @@ public class DocumentRepository {
     private static final String JSON_EXTENSION = ".json";
     private static final String TEXT_EXTENSION = ".txt";
     private static final String STRETCH_FOLDER = "stretch";
+    private static final String TRANSCRIBED_FOLDER = "transcribed";
 
     /** A document and the extraction made from it. text is empty for a document with no text file (an image-only PDF). */
     public record Entry(String id, String text, JsonNode extraction) {
@@ -77,9 +78,23 @@ public class DocumentRepository {
         return Optional.of(new Entry(id, text, readJson(extraction)));
     }
 
+    /** The text file: one that came with the document, or else a model's transcription of its image-only PDF. */
     private Optional<Path> textFile(String id) {
-        return Stream.of(properties.documents(), properties.documents().resolve(STRETCH_FOLDER))
+        Path stretch = properties.documents().resolve(STRETCH_FOLDER);
+        return Stream.of(properties.documents(), stretch,
+                        properties.documents().resolve(TRANSCRIBED_FOLDER), stretch.resolve(TRANSCRIBED_FOLDER))
                 .map(dir -> dir.resolve(id + TEXT_EXTENSION))
+                .filter(Files::exists)
+                .findFirst();
+    }
+
+    /** The original PDF of a document, if one came with it, so a reviewer can check a transcription against it. */
+    public Optional<Path> originalPdf(String id) {
+        if (!id.matches(ID_PATTERN)) {
+            return Optional.empty();
+        }
+        return Stream.of(properties.documents(), properties.documents().resolve(STRETCH_FOLDER))
+                .map(dir -> dir.resolve(id + ".pdf"))
                 .filter(Files::exists)
                 .findFirst();
     }

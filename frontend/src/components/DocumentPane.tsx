@@ -4,6 +4,8 @@ import type { QuoteSpan } from '../lib/highlight';
 
 interface Props {
   title: string;
+  /** Set when the text is a model's transcription of an image: the address of the original PDF to check it against. */
+  originalUrl: string | null;
   text: string;
   /** Every quote of the case being reviewed, keyed by the field it supports. */
   spans: QuoteSpan[];
@@ -11,7 +13,7 @@ interface Props {
   onSelectKey: (key: string) => void;
 }
 
-export function DocumentPane({ title, text, spans, activeKey, onSelectKey }: Props) {
+export function DocumentPane({ title, originalUrl, text, spans, activeKey, onSelectKey }: Props) {
   const segments = useMemo(() => splitByQuotes(text, spans), [text, spans]);
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -29,6 +31,16 @@ export function DocumentPane({ title, text, spans, activeKey, onSelectKey }: Pro
         <h2 className="pane-title">{title}</h2>
         <span className="pane-meta">Source text</span>
       </header>
+      {originalUrl && (
+        <p className="transcribed-note" role="note">
+          <strong>Transcribed from an image by a model.</strong> The quotes below point into this transcription, which can contain
+          misreadings. Check it against the{' '}
+          <a href={originalUrl} target="_blank" rel="noreferrer">
+            original PDF
+          </a>
+          .
+        </p>
+      )}
       <div className="doc-scroll" ref={bodyRef}>
         <div className="doc-text" tabIndex={0}>
           {text.trim() === '' && <p className="placeholder">No text to show: this document has no text layer.</p>}

@@ -140,6 +140,19 @@ export const sameCase: DocumentDetail = {
   },
 };
 
+/** A document read from an image by a model. */
+export const transcribed: DocumentDetail = {
+  id: 'X5',
+  text: 'Patient: Jo, 40 years',
+  reviews: { cases: {} },
+  extraction: {
+    document_id: 'X5',
+    catalog_version: 'test',
+    flags: ['transcribed_from_image'],
+    cases: [{ case_index: 0, fields: {} }],
+  },
+};
+
 export const summaries: DocumentSummary[] = [
   { id: 'X1', title: 'Rash report', caseCount: 2, flags: [], reviewedFields: 0, totalFields: 14 },
   { id: 'X2', title: 'Damaged box', caseCount: 0, flags: ['no_adverse_event'], reviewedFields: 0, totalFields: 0 },
@@ -152,6 +165,7 @@ export const summaries: DocumentSummary[] = [
     totalFields: 0,
   },
   { id: 'X4', title: 'Second report', caseCount: 1, flags: [], reviewedFields: 0, totalFields: 7 },
+  { id: 'X5', title: 'Scanned form', caseCount: 1, flags: ['transcribed_from_image'], reviewedFields: 0, totalFields: 7 },
 ];
 
 export const duplicates: Duplicates = {
@@ -182,6 +196,7 @@ export function mockApi(overrides: Record<string, () => Response | Promise<Respo
     '/api/documents/X2': () => Response.json(noCase),
     '/api/documents/X3': () => Response.json(unreadable),
     '/api/documents/X4': () => Response.json(sameCase),
+    '/api/documents/X5': () => Response.json(transcribed),
     '/api/documents/X1/reviews': () => Response.json({ cases: {} }),
     '/api/duplicates': () => Response.json(duplicates),
     ...overrides,

@@ -15,7 +15,8 @@ public class RecordingLlmClient implements LlmClient {
     public LlmResponse complete(LlmRequest request) {
         LlmResponse response = delegate.complete(request);
         store.save(new FixtureStore.Exchange(
-                request.exchangeId(), response.model(), request.system(), request.user(), response.text()));
+                request.exchangeId(), response.model(), request.system(), request.user(), response.text(),
+                request.attachments().stream().map(LlmRequest.Attachment::describe).toList()));
         return response;
     }
 }

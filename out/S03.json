@@ -1,7 +1,172 @@
 {
   "document_id" : "S03",
   "catalog_version" : "1.0",
-  "model" : "none",
-  "flags" : [ "unsupported_format", "image-only PDF: there is no text file to read" ],
-  "cases" : [ ]
+  "model" : "gemini/gemini-3.5-flash",
+  "flags" : [ "transcribed_from_image" ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "60-year-old male with angioedema from enalapril",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "extracted",
+        "value" : "FAC",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Initials: F.A.C.",
+          "start" : 176,
+          "end" : 192
+        } ]
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "value" : 60,
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Age: 60 years",
+          "start" : 203,
+          "end" : 216
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "value" : "male",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Sex: Male",
+          "start" : 225,
+          "end" : 234
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "value" : "enalapril",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Enalapril",
+          "start" : 255,
+          "end" : 264
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "value" : 10,
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "10 mg",
+          "start" : 265,
+          "end" : 270
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "value" : "mg",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "10 mg",
+          "start" : 265,
+          "end" : 270
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "value" : "oral",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "by mouth",
+          "start" : 289,
+          "end" : 297
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "value" : "2026-06-10",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Started: 10 June 2026",
+          "start" : 311,
+          "end" : 332
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "value" : [ "angioedema", "swelling of the lips", "swelling of the tongue", "swelling of the face" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "swelling of the lips, tongue and face (angioedema)",
+          "start" : 480,
+          "end" : 530
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "value" : "2026-06-28",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "28 June 2026",
+          "start" : 347,
+          "end" : 359
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "value" : "recovered",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "OUTCOME:  Recovered",
+          "start" : 719,
+          "end" : 738
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "value" : [ "hospitalization" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "SERIOUS:  Yes - hospitalisation",
+          "start" : 739,
+          "end" : 770
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "value" : "physician",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Dr Rui Caldeira, Internal Medicine",
+          "start" : 783,
+          "end" : 817
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "value" : "2026-07-02",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Date of report: 2 July 2026",
+          "start" : 137,
+          "end" : 164
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "value" : "PT",
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Portugal",
+          "start" : 128,
+          "end" : 136
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "extracted",
+        "value" : [ "metformin" ],
+        "confidence" : "high",
+        "provenance" : [ {
+          "quote" : "Metformin",
+          "start" : 406,
+          "end" : 415
+        } ]
+      }
+    }
+  } ]
 }

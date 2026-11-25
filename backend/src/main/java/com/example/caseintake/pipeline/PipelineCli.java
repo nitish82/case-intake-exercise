@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -24,6 +25,7 @@ import java.util.Set;
  * pipeline run    [options]   call the model, record every exchange to fixtures, write out/ and out/duplicates.json
  * pipeline replay [options]   rebuild out/ from fixtures only; no key, no network
  * pipeline duplicates [opts]  call the model for the duplicate check only, over the existing out/
+ * pipeline transcribe [opts]  read image-only PDFs with a vision model into documents/.../transcribed/<ID>.txt
  *
  * options: --catalog FILE  --documents DIR  --out DIR  --fixtures DIR  --only D01,D02
  *          --provider gemini  --model NAME  --min-interval-ms N
@@ -35,6 +37,7 @@ public final class PipelineCli {
     private static final String RUN = "run";
     private static final String REPLAY = "replay";
     private static final String DUPLICATES = "duplicates";
+    private static final String TRANSCRIBE = "transcribe";
     private static final String PROVIDER_GEMINI = "gemini";
     private static final String DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
     private static final String KEY_VARIABLE = "GEMINI_API_KEY";
@@ -47,8 +50,9 @@ public final class PipelineCli {
 
     /** @return the process exit code */
     public static int execute(String[] args) {
-        if (args.length == 0 || !(RUN.equals(args[0]) || REPLAY.equals(args[0]) || DUPLICATES.equals(args[0]))) {
-            System.err.println("Usage: pipeline run|replay|duplicates [--catalog F] [--documents D] [--out D] [--fixtures D] [--only IDS]"
+        if (args.length == 0 || !(RUN.equals(args[0]) || REPLAY.equals(args[0]) || DUPLICATES.equals(args[0])
+                || TRANSCRIBE.equals(args[0]))) {
+            System.err.println("Usage: pipeline run|replay|duplicates|transcribe [--catalog F] [--documents D] [--out D] [--fixtures D] [--only IDS]"
                     + " [--provider gemini] [--model NAME] [--min-interval-ms N]");
             return 2;
         }
@@ -62,6 +66,15 @@ public final class PipelineCli {
             only.addAll(Arrays.asList(options.get("only").split(",")));
         }
         Path out = Path.of(options.getOrDefault("out", "out"));
+        if (TRANSCRIBE.equals(args[0])) {
+            Set<String> ids = options.containsKey("only")
+                    ? new LinkedHashSet<>(Arrays.asList(options.get("only").split(",")))
+                    : Set.of();
+            List<String> written = new Transcriber(llm).transcribeMissing(
+                    Path.of(options.getOrDefault("documents", "documents")), ids);
+            System.out.println(written.isEmpty() ? "Nothing to transcribe." : "Transcribed: " + String.join(", ", written));
+            return 0;
+        }
         if (DUPLICATES.equals(args[0])) {
             new DuplicateDetector(catalog, llm).detect(out);
             return 0;

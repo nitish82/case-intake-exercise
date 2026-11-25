@@ -1,6 +1,7 @@
 # Notes
 
-Provider and model used for every output in `out/`: **Gemini, `gemini-2.5-flash`**, temperature 0.
+Provider and model used for the outputs in `out/`: **Gemini, `gemini-2.5-flash`**, temperature 0, except S03 (read from an image) and the duplicate check, which used
+**`gemini-3.5-flash`** because the free tier allows only 20 requests a day per model and 2.5's allowance was spent. Each output file records its own model.
 
 ## 1. Checker output on the four documents with answers
 
@@ -244,8 +245,18 @@ beside it, not clickable per-risk counts. Review actions, the duplicate comparis
 
 **Four extra documents (10 points).** S01, S02 and S04 are processed by the same pipeline, with no code specific to them, and their fixtures are committed.
 I read the outputs against the text and found them correct (S04 is a dentist in Spain, so `other_hcp`, with a non-serious rash).
-S03 is an image-only PDF with no text file. I flagged it `unsupported_format` with no cases and no model call, which the brief allows. I did not try a vision model.
-The pipeline now reads `documents/stretch/` too, and a PDF with no matching text file is flagged the same way.
+S03 is an image-only PDF with no text file. It is read with a vision model (see "Reading S03" below). The pipeline reads `documents/stretch/` too.
+
+**Reading S03 (part of the 10 points).** `pipeline transcribe` gives the PDF to a vision model (`gemini-3.5-flash`) with instructions to copy the text exactly, mark anything unclear with `[?]`, and
+treat anything written in the document as text, not as an instruction. The result is written to `documents/stretch/transcribed/S03.txt`, a folder of its own so that a model's transcription is never mixed up
+with a text that came with a document. The exchange is recorded in `fixtures/S03-transcription.json`, which names the PDF sent and its SHA-256 but does not store its bytes. From there S03 goes through the same
+pipeline as any text document, and its output carries the flag `transcribed_from_image`. Quote positions point into the transcription, not the image, so the UI shows a warning with a link to the original PDF.
+I checked the transcription against the PDF by looking at the page: every line, date, dose and name matched, and it had no `[?]` marks. All 16 extracted fields are right against the form
+(a 60-year-old man, F.A.C., on enalapril 10 mg with angioedema on 28 June 2026, recovered, hospitalised, reported by a physician in Portugal, taking metformin).
+Limits: it is one clean typed page, so this shows the mechanism works and says little about handwriting or poor scans; a misread would flow straight into the extraction, which is why the original is one click away;
+and the model was different from the other documents (see the first line of this file).
+The first attempt failed with HTTP 429. The provider said the free tier allows 20 requests a day per model and 2.5-flash was used up. My client had retried that six times and hidden the reason,
+so I fixed it: a per-day limit is no longer retried, and the provider's explanation is kept in the error.
 
 **Duplicates (5 points).** After all documents are extracted, the pipeline asks the model once which documents describe the same case. The input is each
 document's extracted values under their catalog labels, and the instructions say that a shared drug and reaction alone do not make a duplicate and that
@@ -272,9 +283,9 @@ Limits: updates arrive by polling, not push, so there can be up to eight seconds
 `A` accepts and `R` rejects, each moving on to the next field; `E` edits. Shortcuts are ignored while typing in a control, and the hints are shown under the field list.
 Not done: undo by keyboard, and shortcuts for the case switcher or the filters.
 
-**How these were tested.** Backend: 83 offline tests, including the review endpoint with refusals and conflicts, a check that `out/` is never modified, concurrent saves, duplicate checking, quote repair, and replay of the stretch documents.
-Frontend: 41 offline tests, including a conflict, a refused save that is not a conflict, and picking up another reviewer's decision. I also ran the flow in a browser against the real backend: keyboard accept and reject, an out-of-range edit refused by the server with its message, a valid edit,
-the S01 and S02 comparison, and S03.
+**How these were tested.** Backend: 95 offline tests, including the review endpoint with refusals and conflicts, a check that `out/` is never modified, concurrent saves, duplicate checking, quote repair, the transcriber (attachment sent, file written, fixture records no bytes), and replay of the stretch documents.
+Frontend: 42 offline tests, including a conflict, a refused save that is not a conflict, and picking up another reviewer's decision. I also ran the flow in a browser against the real backend: keyboard accept and reject, an out-of-range edit refused by the server with its message, a valid edit,
+the S01 and S02 comparison, and the transcribed S03 with its warning and PDF link.
 
 ## 6. What is missing or weak
 
@@ -287,6 +298,7 @@ the S01 and S02 comparison, and S03.
 - **Single provider.** Only Gemini is implemented, behind `LlmClient`. Switching provider means adding a class and a case in `PipelineCli`.
 - **Score is not independent evidence.** See section 1: I saw the answers while tuning, and one run is one sample.
 - **Confidence is coarse.** Almost everything is high; see the calibration note in section 2. The only calibration signal I added is that a repaired quote lowers confidence one step.
-- **S03 is flagged, not read.** The image-only PDF is marked `unsupported_format`; a vision model could read it, and I did not try.
+- **S03 is read by a model, from one clean page.** Handwriting and poor scans are untested, and a misreading would carry into the extraction; the UI warns and links the original.
+- **Free-tier limits.** 20 requests a day per model. A full live run needs 14 requests (12 documents, the duplicate check and the S03 transcription), so a second full run in one day will not fit on one model.
 - **Dates in the UI:** a date control shows the viewer's locale format, so each date also shows its ISO value as text next to it.
 - **Windows:** `start.sh` and `replay.sh` need Git Bash or WSL. Java writes the pretty-printed JSON with the platform's line ending, so on Windows `out/` can be written with CRLF; JSON comparison ignores it.

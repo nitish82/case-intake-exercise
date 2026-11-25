@@ -129,14 +129,14 @@ class DuplicateDetectorTest {
     }
 
     @Test
-    void stretchDocumentsAreProcessedAndAnImageOnlyPdfIsFlagged() throws IOException {
+    void stretchDocumentsAreProcessedAndTheTranscribedImageIsFlagged() throws IOException {
         Path out = dir.resolve("replayed");
         new PipelineRunner(new Extractor(catalog, new ReplayLlmClient(new FixtureStore(ROOT.resolve("fixtures")))))
                 .run(ROOT.resolve("documents"), out, Set.of());
 
         JsonNode s03 = JSON.readTree(out.resolve("S03.json").toFile());
-        assertThat(s03.path("flags").get(0).asText()).isEqualTo("unsupported_format");
-        assertThat(s03.path("cases")).isEmpty();
+        assertThat(s03.path("flags")).extracting(JsonNode::asText).containsExactly("transcribed_from_image");
+        assertThat(s03.path("cases")).as("S03 is read from its transcription").hasSize(1);
         for (String id : List.of("D01", "D04", "S01", "S02", "S03", "S04")) {
             assertThat(JSON.readTree(out.resolve(id + ".json").toFile()))
                     .as(id).isEqualTo(JSON.readTree(ROOT.resolve("out").resolve(id + ".json").toFile()));

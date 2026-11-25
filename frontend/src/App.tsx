@@ -13,6 +13,9 @@ import type { DocumentDetail, DocumentSummary, Reviews } from './types';
 
 const NO_REVIEWS: Reviews = { cases: {} };
 
+/** The pipeline's flag for a document whose text is a model's transcription of an image-only PDF. */
+const TRANSCRIBED_FLAG = 'transcribed_from_image';
+
 /** How often the screen looks for decisions other reviewers have made on the open document. */
 const REVIEW_POLL_MS = 8000;
 
@@ -286,6 +289,11 @@ export function App() {
         <main className="main">
           <DocumentPane
             title={`${detailData.id} · ${title}`}
+            originalUrl={
+              detailData.extraction.flags?.includes(TRANSCRIBED_FLAG)
+                ? `/api/documents/${encodeURIComponent(detailData.id)}/original`
+                : null
+            }
             text={detailData.text}
             spans={spans}
             activeKey={selectedFieldId}
