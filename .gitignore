@@ -1,0 +1,13 @@
+﻿# secrets and local config
+.env
+.env.*
+*.key
+# build output
+backend/target/
+frontend/node_modules/
+frontend/dist/
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
