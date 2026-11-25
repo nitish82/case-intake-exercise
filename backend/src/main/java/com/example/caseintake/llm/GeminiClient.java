@@ -37,18 +37,13 @@ public class GeminiClient implements LlmClient {
     }
 
     @Override
-    public String model() {
-        return "gemini/" + settings.modelName();
-    }
-
-    @Override
-    public String complete(LlmRequest request) {
+    public LlmResponse complete(LlmRequest request) {
         HttpRequest http = buildRequest(request);
         for (int attempt = 1; ; attempt++) {
             HttpResponse<String> response = send(http);
             int status = response.statusCode();
             if (status == 200) {
-                return extractText(response.body());
+                return new LlmResponse(extractText(response.body()), "gemini/" + settings.modelName());
             }
             boolean retryable = status == HTTP_TOO_MANY_REQUESTS || status >= 500;
             if (!retryable || attempt >= settings.maxAttempts()) {

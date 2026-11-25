@@ -7,22 +7,15 @@ package com.example.caseintake.llm;
 public class ReplayLlmClient implements LlmClient {
 
     private final FixtureStore store;
-    private final String model;
 
-    public ReplayLlmClient(FixtureStore store, String model) {
+    public ReplayLlmClient(FixtureStore store) {
         this.store = store;
-        this.model = model;
     }
 
     @Override
-    public String complete(LlmRequest request) {
-        return store.find(request.exchangeId())
-                .map(FixtureStore.Exchange::response)
+    public LlmResponse complete(LlmRequest request) {
+        FixtureStore.Exchange exchange = store.find(request.exchangeId())
                 .orElseThrow(() -> new MissingFixtureException(request.exchangeId()));
-    }
-
-    @Override
-    public String model() {
-        return model;
+        return new LlmResponse(exchange.response(), exchange.model());
     }
 }

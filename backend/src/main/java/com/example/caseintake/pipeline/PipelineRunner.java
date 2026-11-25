@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** Runs the extractor over every .txt in a folder and writes one out/<ID>.json per document. */
@@ -27,14 +28,17 @@ public class PipelineRunner {
 
     /**
      * Processes every document. One failing document does not stop the others; all failures are reported together
-     * at the end so the run never ends looking complete when it is not.
+     * at the end so the run never ends looking complete when it is not. An empty onlyIds means every document.
      */
-    public void run(Path documentsDir, Path outDir) {
+    public void run(Path documentsDir, Path outDir, Set<String> onlyIds) {
         List<String> failures = new ArrayList<>();
         try {
             Files.createDirectories(outDir);
             for (Path file : textFiles(documentsDir)) {
                 String id = file.getFileName().toString().replace(TEXT_EXTENSION, "");
+                if (!onlyIds.isEmpty() && !onlyIds.contains(id)) {
+                    continue;
+                }
                 try {
                     String text = Files.readString(file, StandardCharsets.UTF_8);
                     ObjectNode result = extractor.extract(id, text);

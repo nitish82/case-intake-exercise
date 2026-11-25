@@ -12,15 +12,10 @@ public class RecordingLlmClient implements LlmClient {
     }
 
     @Override
-    public String complete(LlmRequest request) {
-        String response = delegate.complete(request);
+    public LlmResponse complete(LlmRequest request) {
+        LlmResponse response = delegate.complete(request);
         store.save(new FixtureStore.Exchange(
-                request.exchangeId(), delegate.model(), request.system(), request.user(), response));
+                request.exchangeId(), response.model(), request.system(), request.user(), response.text()));
         return response;
-    }
-
-    @Override
-    public String model() {
-        return delegate.model();
     }
 }

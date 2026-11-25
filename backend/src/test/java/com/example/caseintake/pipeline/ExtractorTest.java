@@ -4,6 +4,7 @@ import com.example.caseintake.catalog.Catalog;
 import com.example.caseintake.catalog.CatalogLoader;
 import com.example.caseintake.llm.LlmClient;
 import com.example.caseintake.llm.LlmRequest;
+import com.example.caseintake.llm.LlmResponse;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeAll;
@@ -40,14 +41,9 @@ class ExtractorTest {
         }
 
         @Override
-        public String complete(LlmRequest request) {
+        public LlmResponse complete(LlmRequest request) {
             requests.add(request);
-            return answers.get(Math.min(requests.size(), answers.size()) - 1);
-        }
-
-        @Override
-        public String model() {
-            return "stub/model";
+            return new LlmResponse(answers.get(Math.min(requests.size(), answers.size()) - 1), "stub/model");
         }
     }
 

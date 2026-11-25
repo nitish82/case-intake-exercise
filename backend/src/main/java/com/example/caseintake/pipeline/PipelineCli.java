@@ -1,0 +1,96 @@
+package com.example.caseintake.pipeline;
+
+import com.example.caseintake.catalog.Catalog;
+import com.example.caseintake.catalog.CatalogLoader;
+import com.example.caseintake.llm.FixtureStore;
+import com.example.caseintake.llm.GeminiClient;
+import com.example.caseintake.llm.LlmClient;
+import com.example.caseintake.llm.PacingLlmClient;
+import com.example.caseintake.llm.RecordingLlmClient;
+import com.example.caseintake.llm.ReplayLlmClient;
+
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Command line for the pipeline.
+ *
+ * <pre>
+ * pipeline run    [options]   call the model, record every exchange to fixtures, write out/
+ * pipeline replay [options]   rebuild out/ from fixtures only; no key, no network
+ *
+ * options: --catalog FILE  --documents DIR  --out DIR  --fixtures DIR  --only D01,D02
+ *          --provider gemini  --model NAME  --min-interval-ms N
+ * </pre>
+ * The API key is read from the environment (GEMINI_API_KEY), never from an option or a file.
+ */
+public final class PipelineCli {
+
+    private static final String RUN = "run";
+    private static final String REPLAY = "replay";
+    private static final String PROVIDER_GEMINI = "gemini";
+    private static final String DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+    private static final String KEY_VARIABLE = "GEMINI_API_KEY";
+    private static final int MAX_ATTEMPTS = 6;
+    private static final Duration RETRY_BASE_DELAY = Duration.ofSeconds(5);
+    private static final long DEFAULT_MIN_INTERVAL_MS = 6_000;
+
+    private PipelineCli() {
+    }
+
+    /** @return the process exit code */
+    public static int execute(String[] args) {
+        if (args.length == 0 || !(RUN.equals(args[0]) || REPLAY.equals(args[0]))) {
+            System.err.println("Usage: pipeline run|replay [--catalog F] [--documents D] [--out D] [--fixtures D] [--only IDS]"
+                    + " [--provider gemini] [--model NAME] [--min-interval-ms N]");
+            return 2;
+        }
+        Map<String, String> options = parseOptions(Arrays.copyOfRange(args, 1, args.length));
+        Catalog catalog = CatalogLoader.load(Path.of(options.getOrDefault("catalog", "catalog/field_catalog.json")));
+        FixtureStore fixtures = new FixtureStore(Path.of(options.getOrDefault("fixtures", "fixtures")));
+        LlmClient llm = RUN.equals(args[0]) ? liveClient(options, fixtures) : new ReplayLlmClient(fixtures);
+
+        Set<String> only = new LinkedHashSet<>();
+        if (options.containsKey("only")) {
+            only.addAll(Arrays.asList(options.get("only").split(",")));
+        }
+        try {
+            new PipelineRunner(new Extractor(catalog, llm)).run(
+                    Path.of(options.getOrDefault("documents", "documents")),
+                    Path.of(options.getOrDefault("out", "out")),
+                    only);
+        } catch (ExtractionException e) {
+            System.err.println(e.getMessage());
+            return 1;
+        }
+        return 0;
+    }
+
+    private static LlmClient liveClient(Map<String, String> options, FixtureStore fixtures) {
+        String provider = options.getOrDefault("provider", PROVIDER_GEMINI);
+        if (!PROVIDER_GEMINI.equals(provider)) {
+            throw new IllegalArgumentException("Unknown provider '" + provider + "'. Supported: " + PROVIDER_GEMINI);
+        }
+        String model = options.getOrDefault("model", DEFAULT_GEMINI_MODEL);
+        LlmClient gemini = new GeminiClient(new GeminiClient.Settings(
+                GeminiClient.Settings.DEFAULT_BASE_URL, model, System.getenv(KEY_VARIABLE), MAX_ATTEMPTS, RETRY_BASE_DELAY));
+        long interval = Long.parseLong(options.getOrDefault("min-interval-ms", String.valueOf(DEFAULT_MIN_INTERVAL_MS)));
+        return new RecordingLlmClient(new PacingLlmClient(gemini, Duration.ofMillis(interval)), fixtures);
+    }
+
+    private static Map<String, String> parseOptions(String[] args) {
+        Map<String, String> options = new HashMap<>();
+        for (int i = 0; i < args.length; i += 2) {
+            if (!args[i].startsWith("--") || i + 1 >= args.length) {
+                throw new IllegalArgumentException("Bad option near '" + args[i] + "'");
+            }
+            options.put(args[i].substring(2), args[i + 1]);
+        }
+        return options;
+    }
+}

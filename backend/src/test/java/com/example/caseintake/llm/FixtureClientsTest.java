@@ -17,13 +17,8 @@ class FixtureClientsTest {
     private static LlmClient stub(String answer) {
         return new LlmClient() {
             @Override
-            public String complete(LlmRequest request) {
-                return answer;
-            }
-
-            @Override
-            public String model() {
-                return "stub/model";
+            public LlmResponse complete(LlmRequest request) {
+                return new LlmResponse(answer, "stub/model");
             }
         };
     }
@@ -34,15 +29,16 @@ class FixtureClientsTest {
         new RecordingLlmClient(stub("{\"cases\":[]}"), store)
                 .complete(new LlmRequest("D01", "system v1", "document text"));
 
-        LlmClient replay = new ReplayLlmClient(store, "stub/model");
-        String answer = replay.complete(new LlmRequest("D01", "system v2, new field added", "document text"));
+        LlmClient replay = new ReplayLlmClient(store);
+        LlmResponse answer = replay.complete(new LlmRequest("D01", "system v2, new field added", "document text"));
 
-        assertThat(answer).isEqualTo("{\"cases\":[]}");
+        assertThat(answer.text()).isEqualTo("{\"cases\":[]}");
+        assertThat(answer.model()).isEqualTo("stub/model");
     }
 
     @Test
     void replayWithoutFixtureFailsLoudly() {
-        LlmClient replay = new ReplayLlmClient(new FixtureStore(dir), "stub/model");
+        LlmClient replay = new ReplayLlmClient(new FixtureStore(dir));
         assertThatThrownBy(() -> replay.complete(new LlmRequest("D99", "s", "u")))
                 .isInstanceOf(MissingFixtureException.class)
                 .hasMessageContaining("D99");

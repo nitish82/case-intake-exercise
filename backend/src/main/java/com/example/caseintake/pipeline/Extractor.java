@@ -3,6 +3,7 @@ package com.example.caseintake.pipeline;
 import com.example.caseintake.catalog.Catalog;
 import com.example.caseintake.llm.LlmClient;
 import com.example.caseintake.llm.LlmRequest;
+import com.example.caseintake.llm.LlmResponse;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,6 +13,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 public class Extractor {
 
     private static final int MAX_PARSE_ATTEMPTS = 2;
+    private static final String NO_MODEL_USED = "none";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private final LlmClient llm;
@@ -26,19 +28,28 @@ public class Extractor {
 
     public ObjectNode extract(String documentId, String documentText) {
         if (documentText.isBlank()) {
-            return assembler.unsupportedDocument(documentId, llm.model(), "the document has no text");
+            return assembler.unsupportedDocument(documentId, NO_MODEL_USED, "the document has no text");
         }
         LlmRequest request = prompts.request(documentId, documentText);
-        JsonNode answer = askUntilParsable(request);
-        return assembler.assemble(documentId, documentText, answer, llm.model());
+        LlmResponse response = askUntilParsable(request);
+        return assembler.assemble(documentId, documentText, parsed(response), response.model());
     }
 
-    private JsonNode askUntilParsable(LlmRequest request) {
+    private static JsonNode parsed(LlmResponse response) {
+        try {
+            return parse(response.text());
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("A response that parsed once no longer parses", e);
+        }
+    }
+
+    private LlmResponse askUntilParsable(LlmRequest request) {
         JsonProcessingException last = null;
         for (int attempt = 1; attempt <= MAX_PARSE_ATTEMPTS; attempt++) {
-            String raw = llm.complete(request);
+            LlmResponse response = llm.complete(request);
             try {
-                return parse(raw);
+                parse(response.text());
+                return response;
             } catch (JsonProcessingException e) {
                 last = e;
             }

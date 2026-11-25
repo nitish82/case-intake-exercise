@@ -54,16 +54,17 @@ class GeminiClientTest {
 
     @Test
     void returnsTheModelTextAndSendsKeyInHeaderOnly() {
-        String text = client(3).complete(new LlmRequest("D01", "sys", "usr"));
-        assertThat(text).isEqualTo("{\"cases\":[]}");
+        LlmResponse response = client(3).complete(new LlmRequest("D01", "sys", "usr"));
+        assertThat(response.text()).isEqualTo("{\"cases\":[]}");
+        assertThat(response.model()).isEqualTo("gemini/test-model");
         assertThat(keyHeader.get()).isEqualTo("secret-test-key");
     }
 
     @Test
     void retriesRateLimitsThenSucceeds() {
         failuresBeforeSuccess.set(2);
-        String text = client(5).complete(new LlmRequest("D01", "sys", "usr"));
-        assertThat(text).isEqualTo("{\"cases\":[]}");
+        LlmResponse response = client(5).complete(new LlmRequest("D01", "sys", "usr"));
+        assertThat(response.text()).isEqualTo("{\"cases\":[]}");
         assertThat(calls.get()).isEqualTo(3);
     }
 
