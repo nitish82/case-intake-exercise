@@ -31,6 +31,7 @@ export function DocumentPane({ title, text, spans, activeKey, onSelectKey }: Pro
       </header>
       <div className="doc-scroll" ref={bodyRef}>
         <div className="doc-text" tabIndex={0}>
+          {text.trim() === '' && <p className="placeholder">No text to show: this document has no text layer.</p>}
           {segments.map((segment, i) =>
             segment.keys.length === 0 ? (
               <span key={i}>{segment.text}</span>

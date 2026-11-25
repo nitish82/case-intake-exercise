@@ -2,113 +2,12 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
-import type { Catalog, DocumentDetail, DocumentSummary } from './types';
+import { mockApi, sent } from './test/fixtures';
 
-/**
- * Field ids below are invented for these tests. They prove the UI renders whatever the catalog says,
- * without any id being known to the UI code.
- */
-const catalog: Catalog = {
-  catalog_version: 'test',
-  sections: [
-    { id: 's1', label: 'First section' },
-    { id: 's2', label: 'Second section' },
-  ],
-  fields: [
-    { id: 'f_text', label: 'A text field', section: 's1', type: 'string' },
-    {
-      id: 'f_code',
-      label: 'A coded field',
-      section: 's1',
-      type: 'coded',
-      options: [
-        { code: 'a', label: 'Option A' },
-        { code: 'b', label: 'Option B' },
-      ],
-    },
-    { id: 'f_blank', label: 'A field the document is silent on', section: 's1', type: 'string' },
-    { id: 'f_date', label: 'A date field', section: 's2', type: 'date' },
-    { id: 'f_conflict', label: 'A contradicted field', section: 's2', type: 'string' },
-    {
-      id: 'f_multi',
-      label: 'A multi field',
-      section: 's2',
-      type: 'coded_multi',
-      options: [
-        { code: 'x', label: 'Choice X' },
-        { code: 'y', label: 'Choice Y' },
-      ],
-    },
-    { id: 'f_new', label: 'A field added later', section: 's2', type: 'string_list' },
-  ],
-};
-
-const text = 'The patient had a rash on 4 March 2026. Report written by Dr Who.';
-
-const withCase: DocumentDetail = {
-  id: 'X1',
-  text,
-  extraction: {
-    document_id: 'X1',
-    catalog_version: 'test',
-    flags: [],
-    cases: [
-      {
-        case_index: 0,
-        label: 'First patient',
-        fields: {
-          f_text: {
-            status: 'extracted',
-            value: 'rash',
-            confidence: 'high',
-            provenance: [{ quote: 'a rash', start: 16, end: 22 }],
-          },
-          f_code: { status: 'extracted', value: 'b', confidence: 'high', provenance: [{ quote: 'patient', start: 4, end: 11 }] },
-          f_blank: { status: 'unknown' },
-          f_date: {
-            status: 'extracted',
-            value: '2026-03-04',
-            confidence: 'medium',
-            provenance: [{ quote: '4 March 2026', start: 26, end: 38 }],
-          },
-          f_multi: { status: 'extracted', value: ['x', 'y'], confidence: 'low', provenance: [{ quote: 'rash', start: 18, end: 22 }] },
-          f_conflict: { status: 'conflict', note: 'x or y' },
-        },
-      },
-      { case_index: 1, label: 'Second patient', fields: {} },
-    ],
-  },
-};
-
-const noCase: DocumentDetail = {
-  id: 'X2',
-  text: 'A complaint about a damaged box.',
-  extraction: { document_id: 'X2', catalog_version: 'test', flags: ['no_adverse_event'], cases: [] },
-};
-
-const summaries: DocumentSummary[] = [
-  { id: 'X1', title: 'Rash report', caseCount: 2, flags: [] },
-  { id: 'X2', title: 'Damaged box', caseCount: 0, flags: ['no_adverse_event'] },
-];
-
-function mockApi(overrides: Record<string, () => Response | Promise<Response>> = {}) {
-  const routes: Record<string, () => Response | Promise<Response>> = {
-    '/api/catalog': () => Response.json(catalog),
-    '/api/documents': () => Response.json(summaries),
-    '/api/documents/X1': () => Response.json(withCase),
-    '/api/documents/X2': () => Response.json(noCase),
-    ...overrides,
-  };
-  vi.stubGlobal(
-    'fetch',
-    vi.fn((url: string) => {
-      const route = routes[url];
-      return Promise.resolve(route ? route() : new Response('nope', { status: 404 }));
-    }),
-  );
-}
-
-beforeEach(() => mockApi());
+beforeEach(() => {
+  sent.length = 0;
+  mockApi();
+});
 afterEach(() => vi.unstubAllGlobals());
 
 describe('review screen', () => {

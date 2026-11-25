@@ -1,14 +1,27 @@
 import { useMemo } from 'react';
+import { resultFor, reviewOf } from '../lib/fields';
 import { countRisks, matchesFilter } from '../lib/risk';
 import type { Filter } from '../lib/risk';
-import type { Catalog, CaseResult, FieldDef, FieldResult } from '../types';
+import type { Catalog, CaseResult, FieldDef, FieldResult, Reviews } from '../types';
 import { FieldRow } from './FieldRow';
 
 interface Props {
   catalog: Catalog;
   caseResult: CaseResult;
+  caseIndex: number;
+  reviews: Reviews;
   selectedFieldId: string | null;
+  editingFieldId: string | null;
+  busy: boolean;
+  /** The last refusal from the server, shown on the field it belongs to. */
+  error: { fieldId: string; message: string } | null;
   onSelect: (fieldId: string) => void;
+  onAccept: (fieldId: string) => void;
+  onReject: (fieldId: string) => void;
+  onClear: (fieldId: string) => void;
+  onStartEdit: (fieldId: string) => void;
+  onSaveEdit: (fieldId: string, value: unknown) => void;
+  onCancelEdit: () => void;
   filter: Filter;
   onFilter: (filter: Filter) => void;
 }
@@ -18,18 +31,15 @@ interface Row {
   result: FieldResult;
 }
 
-/** A field the catalog lists but the output lacks is shown as unknown, never hidden. */
-function resultFor(caseResult: CaseResult, def: FieldDef): FieldResult {
-  return caseResult.fields[def.id] ?? { status: 'unknown', note: 'No result was recorded for this field' };
-}
-
-export function FieldPanel({ catalog, caseResult, selectedFieldId, onSelect, filter, onFilter }: Props) {
+export function FieldPanel(props: Props) {
+  const { catalog, caseResult, caseIndex, reviews, selectedFieldId, editingFieldId, filter } = props;
   const rows: Row[] = useMemo(
     () => catalog.fields.map((def) => ({ def, result: resultFor(caseResult, def) })),
     [catalog, caseResult],
   );
   const counts = useMemo(() => countRisks(rows.map((r) => r.result)), [rows]);
   const attention = counts.conflict + counts.low + counts.medium;
+  const reviewed = rows.filter((r) => reviewOf(reviews, caseIndex, r.def.id)).length;
 
   const filters: { id: Filter; label: string; count: number }[] = [
     { id: 'all', label: 'All', count: rows.length },
@@ -54,7 +64,7 @@ export function FieldPanel({ catalog, caseResult, selectedFieldId, onSelect, fil
               type="button"
               className="segment"
               aria-pressed={filter === f.id}
-              onClick={() => onFilter(f.id)}
+              onClick={() => props.onFilter(f.id)}
             >
               {f.label}
               <span className="segment-count">{f.count}</span>
@@ -68,6 +78,12 @@ export function FieldPanel({ catalog, caseResult, selectedFieldId, onSelect, fil
           <span data-risk="unknown">{counts.unknown} unknown</span>
           <span data-risk="high">{counts.high} high</span>
         </p>
+        <div className="progress" aria-label="Review progress">
+          <progress max={rows.length} value={reviewed} />
+          <span className="progress-text">
+            {reviewed} of {rows.length} reviewed
+          </span>
+        </div>
       </div>
 
       <div className="panel-scroll">
@@ -85,8 +101,18 @@ export function FieldPanel({ catalog, caseResult, selectedFieldId, onSelect, fil
                     key={def.id}
                     def={def}
                     result={result}
+                    review={reviewOf(reviews, caseIndex, def.id)}
                     selected={def.id === selectedFieldId}
-                    onSelect={() => onSelect(def.id)}
+                    editing={def.id === editingFieldId}
+                    busy={props.busy}
+                    error={props.error?.fieldId === def.id ? props.error.message : null}
+                    onSelect={() => props.onSelect(def.id)}
+                    onAccept={() => props.onAccept(def.id)}
+                    onReject={() => props.onReject(def.id)}
+                    onClear={() => props.onClear(def.id)}
+                    onStartEdit={() => props.onStartEdit(def.id)}
+                    onSaveEdit={(value) => props.onSaveEdit(def.id, value)}
+                    onCancelEdit={props.onCancelEdit}
                   />
                 ))}
               </ul>
@@ -94,6 +120,21 @@ export function FieldPanel({ catalog, caseResult, selectedFieldId, onSelect, fil
           ))
         )}
       </div>
+
+      <p className="shortcuts" aria-label="Keyboard shortcuts">
+        <span>
+          <kbd>J</kbd> <kbd>K</kbd> next, previous
+        </span>
+        <span>
+          <kbd>A</kbd> accept
+        </span>
+        <span>
+          <kbd>R</kbd> reject
+        </span>
+        <span>
+          <kbd>E</kbd> edit
+        </span>
+      </p>
     </div>
   );
 }

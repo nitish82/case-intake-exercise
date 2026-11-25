@@ -231,18 +231,46 @@ The design prompt given to the AI for the UI is in `docs/ui-design-prompt.md` an
 > library needed), no field ids in source, offline tests with Vitest and Testing Library, `npx tsc --noEmit` passes.
 
 Where the built UI differs from this prompt: the summary strip is a segmented filter (All, Needs attention, Unknown) with a colour-coded count line
-beside it, not clickable per-risk counts, and keyboard support is Tab and Enter or Space on a field; there are no arrow-key or accept/reject shortcuts.
+beside it, not clickable per-risk counts. Review actions, the duplicate comparison and the keyboard shortcuts were added later as the stretch items and were not part of this prompt.
 
-## 5. What is missing or weak
+## 5. Stretch items
 
-- **Stretch items: none done.** Not attempted: the four stretch documents (S01–S04, and S03 needs a vision model), duplicate detection and `out/duplicates.json`,
-  review actions (accept, reject, edit and the PATCH endpoint) and the keyboard shortcuts. Clicking a quote to select its field is the only piece of the last item that exists.
+**Four extra documents (10 points).** S01, S02 and S04 are processed by the same pipeline, with no code specific to them, and their fixtures are committed.
+I read the outputs against the text and found them correct (S04 is a dentist in Spain, so `other_hcp`, with a non-serious rash).
+S03 is an image-only PDF with no text file. I flagged it `unsupported_format` with no cases and no model call, which the brief allows. I did not try a vision model.
+The pipeline now reads `documents/stretch/` too, and a PDF with no matching text file is flagged the same way.
+
+**Duplicates (5 points).** After all documents are extracted, the pipeline asks the model once which documents describe the same case. The input is each
+document's extracted values under their catalog labels, and the instructions say that a shared drug and reaction alone do not make a duplicate and that
+a false duplicate is worse than a missed one. The answer is checked (known ids only, at least two per group, a valid confidence) and written to `out/duplicates.json`.
+Result: one group, S01 (a pharmacist's email) and S02 (a hospital letter), both about patient E.W. on digoxin. D01 and S04 are both a 54-year-old woman with an amoxicillin rash,
+and the model correctly did not group them (different initials, dates and countries). The call is recorded as `fixtures/duplicates.json` and replays.
+I chose the model over a similarity score because a score would have to name fields to weigh identity fields over incidental ones, which the catalog rule forbids.
+The cost: this is one model judgement on twelve documents, I have no reference answer, and one decoy is a thin test. The UI shows a "Same case as ..." button and a comparison view:
+a table of every catalog field (match, differ, only in one document, unknown in both) above the two source texts. It compares the first case of each document and says so.
+
+**Review actions (10 points).** Accept, reject, edit and undo per field through `PATCH /api/documents/{id}/cases/{caseIndex}/fields/{fieldId}`.
+An edit is validated against the catalog by the same validator the pipeline uses, so a value the catalog would refuse is refused with the reason, which is shown on the field. Decisions are stored in
+`reviews/<ID>.json`, not in `out/`, so reviewing never alters pipeline output and `replay.sh` stays reproducible. Edited values have a filled badge, a dashed edge and "Model said: ...".
+Progress is shown per case and per document. Limits: there is no login or reviewer identity (a decision records only a timestamp), concurrent reviewers are not handled
+(writes are serialised within one process), and a rejected value is only marked, not removed.
+
+**Clicking a quote and keyboard (5 points).** Clicking a highlighted quote selects its field. `J` and `K` (or the arrow keys from the field list) move to the next or previous field in the order shown and follow the filter;
+`A` accepts and `R` rejects, each moving on to the next field; `E` edits. Shortcuts are ignored while typing in a control, and the hints are shown under the field list.
+Not done: undo by keyboard, and shortcuts for the case switcher or the filters.
+
+**How these were tested.** Backend: 64 offline tests, including the review endpoint with refusals and a check that `out/` is never modified, duplicate checking, and replay of the stretch documents.
+Frontend: 36 offline tests. I also ran the flow in a browser against the real backend: keyboard accept and reject, an out-of-range edit refused by the server with its message, a valid edit,
+the S01 and S02 comparison, and S03.
+
+## 6. What is missing or weak
+
+- **Stretch items: all four attempted, none scored.** See section 5. There are no reference answers for S01–S04 or for the duplicate pair, so the stretch results are my own reading, not checker output.
 - **No screen recording.**
 - **Checked in a browser, not by an automated test:** the dark theme and a 375px phone width both render correctly (stacked panes, no sideways scroll,
   legible badges), and keyboard use works: Tab moves from one field to the next and Enter or Space selects a field and highlights its quote.
   Tablet widths and other browsers were not checked.
 - **Single provider.** Only Gemini is implemented, behind `LlmClient`. Switching provider means adding a class and a case in `PipelineCli`.
-- **Edit controls are display-only.** Values render with the control for their type but cannot be changed.
 - **Score is not independent evidence.** See section 1: I saw the answers while tuning, and one run is one sample.
 - **Confidence is coarse.** Almost everything is high; see the calibration note in section 2.
 - **Dates in the UI:** a date control shows the viewer's locale format, so each date also shows its ISO value as text next to it.

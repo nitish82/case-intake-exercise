@@ -73,12 +73,17 @@ public final class ValueValidator {
         Double min = field.validation().min();
         Double max = field.validation().max();
         if (min != null && number < min) {
-            return Optional.of(number + " is below the minimum " + min);
+            return Optional.of(plain(number) + " is below the minimum " + plain(min));
         }
         if (max != null && number > max) {
-            return Optional.of(number + " is above the maximum " + max);
+            return Optional.of(plain(number) + " is above the maximum " + plain(max));
         }
         return Optional.empty();
+    }
+
+    /** 120.0 reads as 120; a real fraction keeps its decimals. */
+    private static String plain(double number) {
+        return number == Math.rint(number) ? String.valueOf((long) number) : String.valueOf(number);
     }
 
     private static Optional<String> date(JsonNode value) {

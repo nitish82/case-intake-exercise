@@ -6,7 +6,8 @@ document in a web screen.
 
 - **Pipeline** (Java 21, Spring Boot 3.5): reads `documents/`, calls a model, writes `out/<ID>.json`.
 - **API** (Spring Boot): serves the catalog, the documents and the committed outputs. No database.
-- **Review UI** (React 19, TypeScript, Vite): document and fields side by side, quotes highlighted.
+- **Review UI** (React 19, TypeScript, Vite): document and fields side by side, quotes highlighted, and accept, reject
+  and edit actions with keyboard shortcuts. Documents that describe the same case can be compared side by side.
 
 Results, decisions and the checker output are in [NOTES.md](NOTES.md).
 
@@ -51,7 +52,12 @@ export GEMINI_API_KEY=...           # PowerShell: $env:GEMINI_API_KEY = "..."
 cd backend && ./mvnw -q package -DskipTests && cd ..
 java -jar backend/target/caseintake.jar pipeline run                 # all documents
 java -jar backend/target/caseintake.jar pipeline run --only D01,D02  # some documents
+java -jar backend/target/caseintake.jar pipeline duplicates          # only the duplicate check, over out/
 ```
+
+`pipeline run` reads `documents/` and `documents/stretch/`, then asks the model which documents describe the same case
+and writes `out/duplicates.json`. A document that exists only as an image PDF (S03) is written as `unsupported_format`
+with no cases, and no model is called for it. A run limited with `--only` skips the duplicate check.
 
 Options: `--catalog FILE --documents DIR --out DIR --fixtures DIR --only IDS --model NAME --min-interval-ms N`.
 Every request and response is recorded in `fixtures/<ID>.json`, and `out/` is rewritten.
@@ -64,8 +70,8 @@ To use another provider, implement `LlmClient` (one method) and select it in `Pi
 ## Tests and checks
 
 ```bash
-cd backend && ./mvnw test           # 48 tests, offline
-cd frontend && npm test             # 19 tests, offline
+cd backend && ./mvnw test           # 64 tests, offline
+cd frontend && npm test             # 36 tests, offline
 cd frontend && npx tsc --noEmit     # type check
 python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
 ```
@@ -75,8 +81,29 @@ python tools/check.py --catalog catalog/field_catalog.json --answers answers --o
 | Method and path | Purpose |
 |---|---|
 | `GET /api/catalog` | The catalog the UI renders from |
-| `GET /api/documents` | Id, title, number of cases and flags of each document |
-| `GET /api/documents/{id}` | The document text and its extraction output |
+| `GET /api/documents` | Id, title, number of cases, flags and review progress of each document |
+| `GET /api/documents/{id}` | The document text, its extraction output and the reviewer's decisions so far |
+| `GET /api/duplicates` | Groups of documents that describe the same case |
+| `PATCH /api/documents/{id}/cases/{caseIndex}/fields/{fieldId}` | Record a decision: body `{"action":"accept"}`, `reject`, `clear`, or `{"action":"edit","value":...}` |
+
+An edit is checked against the catalog and refused with the reason (HTTP 400) if the value is not valid. Decisions are
+written to `reviews/<ID>.json`, never to `out/`, so reviewing does not change what the pipeline produced and
+`replay.sh` still reproduces `out/`. `reviews/` is runtime data and is not committed.
+
+## Reviewing
+
+Select a field to see its quote highlighted. Click a highlighted quote to select its field.
+
+| Key | Action |
+|---|---|
+| `J` / `K` (or arrow keys while a field is focused) | Next / previous field, in the order shown, following the active filter |
+| `A` | Accept the selected field and move to the next |
+| `R` | Reject the selected field and move to the next |
+| `E` | Edit the selected field (`Enter` saves, `Esc` cancels) |
+
+An edited value has a filled "Edited" badge and shows what the model said. Progress is shown per document and per case.
+If a document has a duplicate, a "Same case as ..." button opens the two documents side by side with the fields that
+match and the fields that differ.
 
 ## Layout
 
@@ -86,7 +113,8 @@ documents/    source texts (D01-D08, stretch/)
 schema/       output schemas and an example
 answers/      reference answers for D01, D02, D03, D05
 fixtures/     recorded model exchanges, one file per document
-out/          pipeline output, one file per document
+out/          pipeline output, one file per document, and duplicates.json
+reviews/      reviewer decisions written by the API at runtime (not committed)
 backend/      Spring Boot: catalog/, llm/, pipeline/, web/
 frontend/     React UI
 docs/         the UI design prompt

@@ -59,6 +59,14 @@ class ValueValidatorTest {
     }
 
     @Test
+    void theReasonReadsWholeNumbersWithoutDecimals() throws Exception {
+        Catalog.FieldDef age = catalog.field("patient_age_years").orElseThrow();
+        assertThat(ValueValidator.problem(age, JSON.readTree("500"))).contains("500 is above the maximum 120");
+        Catalog.FieldDef dose = catalog.field("suspect_drug_dose_value").orElseThrow();
+        assertThat(ValueValidator.problem(dose, JSON.readTree("-0.5"))).contains("-0.5 is below the minimum 0");
+    }
+
+    @Test
     void numberMinimumIsEnforced() throws Exception {
         assertThat(valid("suspect_drug_dose_value", "0.25")).isTrue();
         assertThat(valid("suspect_drug_dose_value", "-1")).isFalse();

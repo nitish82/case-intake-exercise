@@ -66,15 +66,50 @@ export interface Extraction {
   cases: CaseResult[];
 }
 
+/** What a reviewer did to one field. */
+export type ReviewAction = 'accept' | 'reject' | 'edit';
+
+export interface ReviewEntry {
+  action: ReviewAction;
+  /** Only for edit. */
+  value?: unknown;
+  reviewed_at: string;
+}
+
+/** Decisions by case index (as a string key), then field id. */
+export interface Reviews {
+  cases: Record<string, Record<string, ReviewEntry>>;
+}
+
 export interface DocumentSummary {
   id: string;
   title: string;
   caseCount: number;
   flags: string[];
+  reviewedFields: number;
+  totalFields: number;
 }
 
 export interface DocumentDetail {
   id: string;
   text: string;
   extraction: Extraction;
+  reviews: Reviews;
+}
+
+export interface DuplicateGroup {
+  document_ids: string[];
+  confidence?: Confidence;
+  reason?: string;
+}
+
+export interface Duplicates {
+  groups: DuplicateGroup[];
+}
+
+/** The answer to a review request: the decision now in force (null once cleared) and the document's progress. */
+export interface ReviewResult {
+  review: ReviewEntry | null;
+  reviewedFields: number;
+  totalFields: number;
 }
