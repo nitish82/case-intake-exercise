@@ -25,14 +25,37 @@ export function FieldControl({ def, result }: Props) {
   const value = result.value;
   switch (def.type) {
     case 'string':
-      return <input className="control" readOnly aria-label={def.label} value={asText(value)} />;
+      return <input className="control" readOnly tabIndex={-1} aria-label={def.label} value={asText(value)} />;
     case 'integer':
     case 'number':
       return (
-        <input className="control control-number" type="number" readOnly aria-label={def.label} value={asText(value)} />
+        <input
+          className="control control-number"
+          type="number"
+          readOnly
+          tabIndex={-1}
+          aria-label={def.label}
+          value={asText(value)}
+        />
       );
     case 'date':
-      return <input className="control control-date" type="date" readOnly aria-label={def.label} value={asText(value)} />;
+      // The browser shows a date in the viewer's locale (04/09/2026 can be 9 April or 4 September), so the
+      // unambiguous ISO value is shown next to the control.
+      return (
+        <div className="date-wrap">
+          <input
+            className="control control-date"
+            type="date"
+            readOnly
+            tabIndex={-1}
+            aria-label={def.label}
+            value={asText(value)}
+          />
+          <span className="iso" title="ISO 8601 date, year-month-day">
+            {asText(value)}
+          </span>
+        </div>
+      );
     case 'coded':
       return (
         <select className="control" disabled aria-label={def.label} value={asText(value)}>

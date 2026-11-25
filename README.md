@@ -65,7 +65,7 @@ To use another provider, implement `LlmClient` (one method) and select it in `Pi
 
 ```bash
 cd backend && ./mvnw test           # 48 tests, offline
-cd frontend && npm test             # 18 tests, offline
+cd frontend && npm test             # 19 tests, offline
 cd frontend && npx tsc --noEmit     # type check
 python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
 ```

@@ -135,9 +135,18 @@ describe('review screen', () => {
     expect(screen.getByRole('option', { name: 'Option A' })).toBeInTheDocument();
     expect(screen.getByLabelText('A date field')).toHaveAttribute('type', 'date');
     expect(screen.getByLabelText('A date field')).toHaveValue('2026-03-04');
+    // The unambiguous ISO date is also shown as text, because browsers show dates in the viewer's locale.
+    expect(screen.getByTitle('ISO 8601 date, year-month-day')).toHaveTextContent('2026-03-04');
     const multi = within(screen.getByRole('group', { name: 'A multi field' })).getAllByRole('checkbox');
     expect(multi).toHaveLength(2);
     expect(multi.every((box) => (box as HTMLInputElement).checked)).toBe(true);
+  });
+
+  it('keeps display-only value boxes out of the tab order so each field is one stop', async () => {
+    render(<App />);
+    await screen.findByText('A text field');
+    expect(screen.getByLabelText('A text field')).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByLabelText('A date field')).toHaveAttribute('tabindex', '-1');
   });
 
   it('shows a field added to the catalog without any code change', async () => {

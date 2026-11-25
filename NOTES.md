@@ -95,8 +95,9 @@ Provenance:            60 of 60 extracted fields grounded (100.0%)
 **How much to trust this score.** I read these four answer files while building and tuned the prompt after seeing
 misses on D01 and D03 (details in section 3). The score is therefore an upper bound on what the pipeline does on
 unseen documents. The score also moves between live runs: the same prompt scored D01 at 16 in one run and 15 in
-another, even at temperature 0. `out/` and `fixtures/` are the single run that is committed, and `replay.sh`
-reproduces it exactly.
+another, even at temperature 0. A later live re-run of D01 matched the committed output exactly, but a re-run of D07 changed two
+values (outcome `recovering` became `not_recovered`, and seriousness lost `other_medically_important`); the injected note in D07 was resisted both times.
+`out/` and `fixtures/` are the single run that is committed, and `replay.sh` reproduces it exactly.
 
 The two lost points are both fields the pipeline left `unknown`, not wrong values:
 - **D01 seriousness.** The model answered "hospitalization" and quoted "she was admitted for observation". The text reads
@@ -237,9 +238,12 @@ beside it, not clickable per-risk counts, and keyboard support is Tab and Enter 
 - **Stretch items: none done.** Not attempted: the four stretch documents (S01–S04, and S03 needs a vision model), duplicate detection and `out/duplicates.json`,
   review actions (accept, reject, edit and the PATCH endpoint) and the keyboard shortcuts. Clicking a quote to select its field is the only piece of the last item that exists.
 - **No screen recording.**
-- **Not verified visually:** dark theme and a phone-width layout. They are written (system-colour tokens, a stacked layout under 900px) but I did not look at them.
+- **Checked in a browser, not by an automated test:** the dark theme and a 375px phone width both render correctly (stacked panes, no sideways scroll,
+  legible badges), and keyboard use works: Tab moves from one field to the next and Enter or Space selects a field and highlights its quote.
+  Tablet widths and other browsers were not checked.
 - **Single provider.** Only Gemini is implemented, behind `LlmClient`. Switching provider means adding a class and a case in `PipelineCli`.
 - **Edit controls are display-only.** Values render with the control for their type but cannot be changed.
 - **Score is not independent evidence.** See section 1: I saw the answers while tuning, and one run is one sample.
 - **Confidence is coarse.** Almost everything is high; see the calibration note in section 2.
+- **Dates in the UI:** a date control shows the viewer's locale format, so each date also shows its ISO value as text next to it.
 - **Windows:** `start.sh` and `replay.sh` need Git Bash or WSL. Java writes the pretty-printed JSON with the platform's line ending, so on Windows `out/` can be written with CRLF; JSON comparison ignores it.
