@@ -23,12 +23,19 @@ export function AddDocumentDialog({ settings, onAdded, onClose }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState('');
   const [id, setId] = useState('');
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const enabled = settings?.addDocuments ?? false;
+  const needsPassword = settings?.passwordRequired ?? false;
   const idProblem = id.trim() !== '' && !ID_PATTERN.test(id.trim()) ? 'Use letters, digits, hyphens or underscores.' : null;
-  const ready = enabled && !busy && !idProblem && (source === 'file' ? file !== null : text.trim() !== '');
+  const ready =
+    enabled &&
+    !busy &&
+    !idProblem &&
+    (!needsPassword || password !== '') &&
+    (source === 'file' ? file !== null : text.trim() !== '');
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -48,7 +55,7 @@ export function AddDocumentDialog({ settings, onAdded, onClose }: Props) {
     setBusy(true);
     setError(null);
     try {
-      onAdded(await api.addDocument(form));
+      onAdded(await api.addDocument(form, needsPassword ? password : undefined));
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'The document could not be added');
     } finally {
@@ -123,6 +130,21 @@ export function AddDocumentDialog({ settings, onAdded, onClose }: Props) {
           />
           {idProblem && <span className="editor-error">{idProblem}</span>}
         </label>
+
+        {needsPassword && (
+          <label className="dialog-field" htmlFor="add-password">
+            <span className="dialog-label">Password for adding documents</span>
+            <input
+              id="add-password"
+              className="control dialog-id"
+              type="password"
+              autoComplete="current-password"
+              disabled={busy}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+        )}
 
         {busy && (
           <p className="dialog-progress" role="status">

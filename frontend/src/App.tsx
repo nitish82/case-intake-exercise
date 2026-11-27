@@ -349,7 +349,11 @@ export function App({ readOnly = READ_ONLY }: { readOnly?: boolean } = {}) {
 
       {adding && (
         <AddDocumentDialog
-          settings={addSettings.state === 'ready' ? addSettings.data : { addDocuments: false, model: 'the model' }}
+          settings={
+            addSettings.state === 'ready'
+              ? addSettings.data
+              : { addDocuments: false, model: 'the model', passwordRequired: false }
+          }
           onAdded={(result) => {
             setAdding(false);
             reloadDocuments();

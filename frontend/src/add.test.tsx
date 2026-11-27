@@ -100,7 +100,7 @@ describe('adding a document from the screen', () => {
   });
 
   it('explains how to enable adding when the server has no model key', async () => {
-    mockApi({ '/api/settings': () => Response.json({ addDocuments: false, model: 'claude/claude-haiku-5-5' }) });
+    mockApi({ '/api/settings': () => Response.json({ addDocuments: false, model: 'claude/claude-haiku-5-5', passwordRequired: false }) });
     const { user, dialog } = await openDialog();
     expect(within(dialog).getByRole('note')).toHaveTextContent('ANTHROPIC_API_KEY');
     await user.click(within(dialog).getByRole('button', { name: 'Paste text' }));
@@ -114,5 +114,42 @@ describe('adding a document from the screen', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await user.keyboard('a');
     expect(sent).toHaveLength(0);
+  });
+
+  it('asks for the password when the server requires one and sends it with the document', async () => {
+    let header: string | null = null;
+    mockApi({ '/api/settings': () => Response.json({ addDocuments: true, model: 'claude/claude-haiku-5-5', passwordRequired: true }) });
+    const fetchMock = globalThis.fetch as unknown as { mock: { calls: [string, RequestInit?][] } };
+    const { user, dialog } = await openDialog();
+    await user.click(within(dialog).getByRole('button', { name: 'Paste text' }));
+    await user.type(within(dialog).getByLabelText('Report text'), 'Some report');
+    expect(within(dialog).getByRole('button', { name: 'Add and open' })).toBeDisabled();
+
+    await user.type(within(dialog).getByLabelText('Password for adding documents'), 'correct horse');
+    await user.click(within(dialog).getByRole('button', { name: 'Add and open' }));
+
+    await waitFor(() => expect(added).toHaveLength(1));
+    const call = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST');
+    header = (call?.[1]?.headers as Record<string, string>)['X-Upload-Password'] ?? null;
+    expect(header).toBe('correct horse');
+  });
+
+  it('shows the refusal when the password is wrong', async () => {
+    mockApi(
+      { '/api/settings': () => Response.json({ addDocuments: true, model: 'claude/claude-haiku-5-5', passwordRequired: true }) },
+      undefined,
+      () => Response.json({ message: 'The password for adding documents is not right.' }, { status: 401 }),
+    );
+    const { user, dialog } = await openDialog();
+    await user.click(within(dialog).getByRole('button', { name: 'Paste text' }));
+    await user.type(within(dialog).getByLabelText('Report text'), 'Some report');
+    await user.type(within(dialog).getByLabelText('Password for adding documents'), 'guess');
+    await user.click(within(dialog).getByRole('button', { name: 'Add and open' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('password');
+  });
+
+  it('does not ask for a password when the server does not need one', async () => {
+    const { dialog } = await openDialog();
+    expect(within(dialog).queryByLabelText('Password for adding documents')).not.toBeInTheDocument();
   });
 });

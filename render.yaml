@@ -1,0 +1,14 @@
+# Render blueprint: the full app (review screen, API and "Add document") as one web service built from the Dockerfile.
+# Render asks for the two secrets when the blueprint is created; they are never stored in this repository.
+services:
+  - type: web
+    name: case-intake-exercise
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/catalog
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: APP_UPLOAD_PASSWORD
+        sync: false

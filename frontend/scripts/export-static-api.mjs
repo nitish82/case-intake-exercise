@@ -67,7 +67,7 @@ write('documents.json', summaries);
 write('duplicates.json', existsSync(join(outDir, DUPLICATES)) ? readJson(join(outDir, DUPLICATES)) : { groups: [] });
 write('reviews.json', { cases: {} });
 const model = summaries.length ? readJson(join(outDir, `${ids[0]}.json`)).model ?? 'the model' : 'the model';
-write('settings.json', { addDocuments: false, model });
+write('settings.json', { addDocuments: false, model, passwordRequired: false });
 
 // Originals, so the "original PDF" link of a transcribed document works.
 for (const folder of [join(repo, 'documents'), join(repo, 'documents', 'stretch')]) {

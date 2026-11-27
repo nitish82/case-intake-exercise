@@ -96,6 +96,8 @@ export interface DocumentSummary {
 export interface AddSettings {
   addDocuments: boolean;
   model: string;
+  /** A hosted copy asks for a password before it spends model credits on an added document. */
+  passwordRequired: boolean;
 }
 
 /** What the server returns once an added document has been processed. */

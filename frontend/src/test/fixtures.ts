@@ -210,7 +210,7 @@ export function mockApi(
     '/api/documents/X5': () => Response.json(transcribed),
     '/api/documents/X1/reviews': () => Response.json({ cases: {} }),
     '/api/duplicates': () => Response.json(duplicates),
-    '/api/settings': () => Response.json({ addDocuments: true, model: 'claude/claude-haiku-5-5' }),
+    '/api/settings': () => Response.json({ addDocuments: true, model: 'claude/claude-haiku-5-5', passwordRequired: false }),
     ...overrides,
   };
   vi.stubGlobal(

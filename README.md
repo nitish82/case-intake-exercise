@@ -63,6 +63,19 @@ To check the same thing locally first:
 cd frontend && npm run build:demo && npm run serve:demo    # http://localhost:4173
 ```
 
+## Host the full app (with Add document) on Render
+
+The `Dockerfile` builds one service that serves the review screen and the API from one address, so reviewing and adding documents
+both work online. `render.yaml` describes it for Render's free plan. To deploy:
+
+1. On render.com choose **New → Blueprint** and connect this repository. Render reads `render.yaml`.
+2. When asked, set **`ANTHROPIC_API_KEY`** (your Claude key) and **`APP_UPLOAD_PASSWORD`** (a password you choose).
+3. Deploy. The first build takes several minutes.
+
+Adding a document online asks for that password, so someone with the link cannot spend your model credits; reading and reviewing do
+not. On the free plan the service sleeps when idle (the first request after that takes up to a minute), and documents added online and
+review decisions are lost when it restarts, because the free plan has no lasting disk. The committed results are always there.
+
 ## Rebuild `out/` from the recordings, no key and no network
 
 ```bash
@@ -118,8 +131,8 @@ and add a case in `PipelineCli`.
 ## Tests and checks
 
 ```bash
-cd backend && ./mvnw test           # 105 tests, offline
-cd frontend && npm test             # 53 tests, offline
+cd backend && ./mvnw test           # 109 tests, offline
+cd frontend && npm test             # 56 tests, offline
 cd frontend && npx tsc --noEmit     # type check
 python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
 ```
@@ -175,6 +188,8 @@ uploads/      documents added from the screen, with their outputs and recordings
 backend/      Spring Boot: catalog/, llm/, pipeline/, web/
 frontend/     React UI (scripts/ holds the static export for the online demo)
 vercel.json   how Vercel builds and serves the read-only demo
+Dockerfile    one container with the screen and the API, for hosting the full app
+render.yaml   how Render runs that container and which secrets it asks for
 docs/         the UI design prompt
 ```
 

@@ -59,9 +59,10 @@ export const api = {
   duplicates: () => getJson<Duplicates>('/api/duplicates'),
   settings: () => getJson<AddSettings>('/api/settings'),
   /** Sends a .txt or .pdf file, or pasted text, with an optional id. The server runs the pipeline on it before answering. */
-  addDocument: async (form: FormData): Promise<AddResult> => {
+  addDocument: async (form: FormData, password?: string): Promise<AddResult> => {
     const path = '/api/documents';
-    const response = await fetch(path, { method: 'POST', body: form });
+    const headers: Record<string, string> = password ? { 'X-Upload-Password': password } : {};
+    const response = await fetch(path, { method: 'POST', body: form, headers });
     if (!response.ok) throw await failure(path, response);
     return (await response.json()) as AddResult;
   },
