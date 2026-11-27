@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:demo": "tsc --noEmit && vite build --mode demo && node scripts/export-static-api.mjs",
+    "serve:demo": "node scripts/serve-demo.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

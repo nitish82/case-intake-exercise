@@ -105,9 +105,14 @@ body {
 
 /* ---------- layout: the page itself never scrolls; each pane does ---------- */
 .app {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   height: 100%;
+}
+
+/* The top bar (and the demo banner, when shown) take their own height; the panes get the rest. */
+.app > .main {
+  flex: 1 1 auto;
 }
 
 .topbar {
@@ -1052,4 +1057,14 @@ kbd {
 .dialog-actions {
   display: flex;
   gap: var(--space-2);
+}
+
+/* ---------- read-only demo ---------- */
+.demo-banner {
+  margin: 0;
+  padding: var(--space-2) var(--space-5);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
 }

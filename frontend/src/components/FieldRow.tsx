@@ -13,6 +13,7 @@ interface Props {
   result: FieldResult;
   review: ReviewEntry | undefined;
   selected: boolean;
+  readOnly: boolean;
   editing: boolean;
   busy: boolean;
   /** Why the server refused the last edit of this field. */
@@ -122,7 +123,7 @@ export function FieldRow(props: Props) {
         </p>
       )}
 
-      {selected && !editing && (
+      {selected && !editing && !props.readOnly && (
         <div className="review-actions" role="group" aria-label={`Review ${def.label}`}>
           <button type="button" className="action" data-kind="accept" disabled={busy} onClick={act(props.onAccept)}>
             Accept <kbd>A</kbd>

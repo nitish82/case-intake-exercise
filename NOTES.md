@@ -273,8 +273,12 @@ and `replay.sh` are untouched; added documents are marked in the picker. A refus
 and a failure leaves no half-added document. I tried it in the browser against Claude with a new report (it opened 20 seconds later with every field filled and the planted
 instruction ignored) and through the API with the scanned S03 PDF (read and extracted in 11 seconds). Limits: one request at a time, no duplicate check for added documents, and no way to remove one from the screen.
 
+**Online read-only demo (beyond the brief).** Vercel does not run Java, so the demo is the same screen built in read-only mode with the API's answers exported as static
+files at build time (`vercel.json` maps each `/api/...` address to one). I compared every exported file with the running backend's answers before relying on it. The demo
+hides the review buttons, their shortcuts and "Add document", and holds no key.
+
 **How these were tested.** Backend: 105 offline tests, including the review endpoint with refusals and conflicts, a check that `out/` is never modified, concurrent saves, duplicate checking, quote repair, the transcriber (attachment sent, file written, fixture records no bytes), the Claude client against a fake API, and replay of the stretch documents.
-Frontend: 49 offline tests, including a conflict, a refused save that is not a conflict, and picking up another reviewer's decision. I also ran the flow in a browser against the real backend: keyboard accept and reject, an out-of-range edit refused by the server with its message, a valid edit,
+Frontend: 53 offline tests, including a conflict, a refused save that is not a conflict, and picking up another reviewer's decision. I also ran the flow in a browser against the real backend: keyboard accept and reject, an out-of-range edit refused by the server with its message, a valid edit,
 the S01 and S02 comparison, and the transcribed S03 with its warning and PDF link.
 
 ## 6. What is missing or weak

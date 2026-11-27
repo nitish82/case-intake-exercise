@@ -6,6 +6,7 @@ import { DocumentPane } from './components/DocumentPane';
 import { FieldPanel } from './components/FieldPanel';
 import { ErrorState, NoCaseState, Skeleton } from './components/States';
 import { TopBar } from './components/TopBar';
+import { READ_ONLY } from './config';
 import { useLoad } from './hooks';
 import { countReviewed, reviewOf, sameReviews, visibleFieldIds, withReview } from './lib/fields';
 import type { QuoteSpan } from './lib/highlight';
@@ -26,7 +27,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return !!el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
 }
 
-export function App() {
+export function App({ readOnly = READ_ONLY }: { readOnly?: boolean } = {}) {
   const [catalog, reloadCatalog] = useLoad(api.catalog, 'catalog');
   const [documents, reloadDocuments] = useLoad(api.documents, 'documents');
   // Duplicates are a bonus: if they fail to load, the screen works without the banner.
@@ -221,13 +222,13 @@ export function App() {
           break;
         case 'a':
         case 'r':
-          if (selectedFieldId) {
+          if (selectedFieldId && !readOnly) {
             event.preventDefault();
             void decide(selectedFieldId, event.key === 'a' ? 'accept' : 'reject');
           }
           break;
         case 'e':
-          if (selectedFieldId) {
+          if (selectedFieldId && !readOnly) {
             event.preventDefault();
             setReviewError(null);
             setEditingFieldId(selectedFieldId);
@@ -238,7 +239,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [move, decide, selectedFieldId, editingFieldId, compareId, adding, busy]);
+  }, [move, decide, selectedFieldId, editingFieldId, compareId, adding, busy, readOnly]);
 
   const failed = [catalog, documents, detail].find((l) => l.state === 'error');
   const loading = [catalog, documents, detail].some((l) => l.state === 'loading');
@@ -279,8 +280,14 @@ export function App() {
         progressOf={progressOf}
         duplicate={duplicate}
         onCompare={setCompareId}
-        onAdd={() => setAdding(true)}
+        onAdd={readOnly ? null : () => setAdding(true)}
       />
+
+      {readOnly && (
+        <p className="demo-banner" role="note">
+          Read-only demo of the submitted results. To review fields or add a document, run the app locally as the README describes.
+        </p>
+      )}
 
       {failed && failed.state === 'error' ? (
         <main className="main main-single">
@@ -311,6 +318,7 @@ export function App() {
                 caseResult={activeCase}
                 caseIndex={caseIndex}
                 reviews={reviews}
+                readOnly={readOnly}
                 selectedFieldId={selectedFieldId}
                 editingFieldId={editingFieldId}
                 busy={busy}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd frontend && npm ci",
+  "buildCommand": "cd frontend && npm run build:demo",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    { "source": "/api/catalog", "destination": "/data/catalog.json" },
+    { "source": "/api/documents", "destination": "/data/documents.json" },
+    { "source": "/api/duplicates", "destination": "/data/duplicates.json" },
+    { "source": "/api/settings", "destination": "/data/settings.json" },
+    { "source": "/api/documents/:id/reviews", "destination": "/data/reviews.json" },
+    { "source": "/api/documents/:id/original", "destination": "/data/original/:id.pdf" },
+    { "source": "/api/documents/:id", "destination": "/data/documents/:id.json" }
+  ]
+}

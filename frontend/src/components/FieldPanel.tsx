@@ -10,6 +10,8 @@ interface Props {
   caseResult: CaseResult;
   caseIndex: number;
   reviews: Reviews;
+  /** Hides the review buttons and their shortcuts (the read-only demo). */
+  readOnly: boolean;
   selectedFieldId: string | null;
   editingFieldId: string | null;
   busy: boolean;
@@ -103,6 +105,7 @@ export function FieldPanel(props: Props) {
                     result={result}
                     review={reviewOf(reviews, caseIndex, def.id)}
                     selected={def.id === selectedFieldId}
+                    readOnly={props.readOnly}
                     editing={def.id === editingFieldId}
                     busy={props.busy}
                     error={props.error?.fieldId === def.id ? props.error.message : null}
@@ -125,15 +128,19 @@ export function FieldPanel(props: Props) {
         <span>
           <kbd>J</kbd> <kbd>K</kbd> next, previous
         </span>
-        <span>
-          <kbd>A</kbd> accept
-        </span>
-        <span>
-          <kbd>R</kbd> reject
-        </span>
-        <span>
-          <kbd>E</kbd> edit
-        </span>
+        {!props.readOnly && (
+          <>
+            <span>
+              <kbd>A</kbd> accept
+            </span>
+            <span>
+              <kbd>R</kbd> reject
+            </span>
+            <span>
+              <kbd>E</kbd> edit
+            </span>
+          </>
+        )}
       </p>
     </div>
   );

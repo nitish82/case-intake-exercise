@@ -46,6 +46,20 @@ Without a key, reviewing works as usual and the dialog explains how to enable ad
 to the browser. Added documents, their outputs and their recordings are written under `uploads/` (not committed), never into
 `documents/`, `out/` or `fixtures/`, so `replay.sh` still reproduces the submitted outputs. They are marked "added" in the document picker.
 
+## Online demo (read-only)
+
+A read-only copy of the review screen, with the committed results, can be hosted as static files, for example on **Vercel**,
+which cannot run the Java backend. `npm run build:demo` builds the screen in read-only mode and writes what the API would answer
+into `frontend/dist/data/`; `vercel.json` maps every `/api/...` address to those files. The demo shows all documents, quotes,
+filters, the duplicate comparison and the original PDF of S03, but cannot save reviews or add documents (it has no backend and no key).
+
+To deploy: import this repository in Vercel and keep the settings it reads from `vercel.json` (no environment variables needed).
+To check the same thing locally first:
+
+```bash
+cd frontend && npm run build:demo && npm run serve:demo    # http://localhost:4173
+```
+
 ## Rebuild `out/` from the recordings, no key and no network
 
 ```bash
@@ -102,7 +116,7 @@ and add a case in `PipelineCli`.
 
 ```bash
 cd backend && ./mvnw test           # 105 tests, offline
-cd frontend && npm test             # 49 tests, offline
+cd frontend && npm test             # 53 tests, offline
 cd frontend && npx tsc --noEmit     # type check
 python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
 ```
@@ -156,7 +170,8 @@ out/          pipeline output, one file per document, and duplicates.json
 reviews/      reviewer decisions written by the API at runtime (not committed)
 uploads/      documents added from the screen, with their outputs and recordings (not committed)
 backend/      Spring Boot: catalog/, llm/, pipeline/, web/
-frontend/     React UI
+frontend/     React UI (scripts/ holds the static export for the online demo)
+vercel.json   how Vercel builds and serves the read-only demo
 docs/         the UI design prompt
 ```
 

@@ -16,7 +16,8 @@ interface Props {
   /** Other documents that describe the same case as the open one, with why. */
   duplicate: { ids: string[]; reason?: string } | null;
   onCompare: (otherId: string) => void;
-  onAdd: () => void;
+  /** null hides the button (the read-only demo cannot add documents). */
+  onAdd: (() => void) | null;
 }
 
 function caseWord(count: number): string {
@@ -82,9 +83,11 @@ export function TopBar(props: Props) {
           </button>
         ))}
 
-      <button type="button" className="button button-quiet add-button" onClick={props.onAdd}>
-        <span aria-hidden="true">＋</span> Add document
-      </button>
+      {props.onAdd && (
+        <button type="button" className="button button-quiet add-button" onClick={props.onAdd}>
+          <span aria-hidden="true">＋</span> Add document
+        </button>
+      )}
 
       {cases.length > 1 && (
         <div className="case-tabs" role="tablist" aria-label="Cases in this document">
