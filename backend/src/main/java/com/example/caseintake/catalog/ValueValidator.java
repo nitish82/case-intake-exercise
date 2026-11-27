@@ -36,10 +36,6 @@ public final class ValueValidator {
         };
     }
 
-    public static boolean isValid(Catalog.FieldDef field, JsonNode value) {
-        return problem(field, value).isEmpty();
-    }
-
     private static Optional<String> text(Catalog.FieldDef field, JsonNode value) {
         if (!value.isTextual() || value.asText().isBlank()) {
             return Optional.of("expected a non-empty string");

@@ -131,8 +131,8 @@ and add a case in `PipelineCli`.
 ## Tests and checks
 
 ```bash
-cd backend && ./mvnw test           # 109 tests, offline
-cd frontend && npm test             # 56 tests, offline
+cd backend && ./mvnw test           # 111 tests, offline
+cd frontend && npm test             # 60 tests, offline
 cd frontend && npx tsc --noEmit     # type check
 python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
 ```

@@ -32,6 +32,3 @@ export function RiskBadge({ risk }: { risk: Risk }) {
   );
 }
 
-export function riskLabel(risk: Risk): string {
-  return SPECS[risk].label;
-}

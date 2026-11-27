@@ -25,7 +25,7 @@ class ValueValidatorTest {
     private static boolean valid(String fieldId, String json) throws Exception {
         Catalog.FieldDef field = catalog.field(fieldId).orElseThrow();
         JsonNode value = JSON.readTree(json);
-        return ValueValidator.isValid(field, value);
+        return ValueValidator.problem(field, value).isEmpty();
     }
 
     /** Picks the first field of a type, so tests do not depend on catalog field ids. */

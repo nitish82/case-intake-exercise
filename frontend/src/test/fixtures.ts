@@ -5,7 +5,7 @@ import type { Catalog, DocumentDetail, DocumentSummary, Duplicates } from '../ty
  * Field ids below are invented for these tests. They prove the UI renders whatever the catalog says,
  * without any id being known to the UI code.
  */
-export const catalog: Catalog = {
+const catalog: Catalog = {
   catalog_version: 'test',
   sections: [
     { id: 's1', label: 'First section' },
@@ -40,7 +40,7 @@ export const catalog: Catalog = {
   ],
 };
 
-export const text = 'The patient had a rash on 4 March 2026. Report written by Dr Who.';
+const text = 'The patient had a rash on 4 March 2026. Report written by Dr Who.';
 
 export const withCase: DocumentDetail = {
   id: 'X1',
@@ -88,7 +88,7 @@ export const withCase: DocumentDetail = {
   },
 };
 
-export const noCase: DocumentDetail = {
+const noCase: DocumentDetail = {
   id: 'X2',
   text: 'A complaint about a damaged box.',
   reviews: { cases: {} },
@@ -96,7 +96,7 @@ export const noCase: DocumentDetail = {
 };
 
 /** An image-only document: the pipeline had no text to read. */
-export const unreadable: DocumentDetail = {
+const unreadable: DocumentDetail = {
   id: 'X3',
   text: '',
   reviews: { cases: {} },
@@ -104,7 +104,7 @@ export const unreadable: DocumentDetail = {
 };
 
 /** The same patient as X1, reported by someone else. */
-export const sameCase: DocumentDetail = {
+const sameCase: DocumentDetail = {
   id: 'X4',
   text: 'Second report: the patient developed a rash on 4 March 2026, written by a nurse.',
   reviews: { cases: {} },
@@ -141,7 +141,7 @@ export const sameCase: DocumentDetail = {
 };
 
 /** A document read from an image by a model. */
-export const transcribed: DocumentDetail = {
+const transcribed: DocumentDetail = {
   id: 'X5',
   text: 'Patient: Jo, 40 years',
   reviews: { cases: {} },
@@ -169,7 +169,7 @@ export const summaries: DocumentSummary[] = [
   { id: 'X5', title: 'Scanned form', caseCount: 1, flags: ['transcribed_from_image'], reviewedFields: 0, totalFields: 7, added: false },
 ];
 
-export const duplicates: Duplicates = {
+const duplicates: Duplicates = {
   groups: [{ document_ids: ['X1', 'X4'], confidence: 'high', reason: 'Same patient and the same rash.' }],
 };
 

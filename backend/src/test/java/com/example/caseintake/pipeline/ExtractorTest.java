@@ -6,7 +6,6 @@ import com.example.caseintake.llm.LlmClient;
 import com.example.caseintake.llm.LlmRequest;
 import com.example.caseintake.llm.LlmResponse;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +21,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ExtractorTest {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
     private static Catalog catalog;
     private static String d01;
 
