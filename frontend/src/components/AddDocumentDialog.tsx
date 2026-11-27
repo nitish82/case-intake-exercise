@@ -71,8 +71,8 @@ export function AddDocumentDialog({ settings, onAdded, onClose }: Props) {
             Add a document
           </h2>
           <p className="dialog-sub">
-            The fields are extracted with {settings?.model ?? 'the model'}, the same way as for the submitted documents. A PDF
-            without text is read as an image first.
+            Upload a report as a text file or PDF, or paste its text. The case fields are filled in automatically and the
+            report opens for review. Scanned PDFs are supported.
           </p>
         </header>
 
