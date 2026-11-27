@@ -34,7 +34,7 @@ class ReviewStoreTest {
 
     @BeforeEach
     void create() {
-        store = new ReviewStore(new AppProperties(null, null, null, dir), JSON);
+        store = new ReviewStore(new AppProperties(null, null, null, dir, null), JSON);
     }
 
     private static ObjectNode decision(String stamp) {

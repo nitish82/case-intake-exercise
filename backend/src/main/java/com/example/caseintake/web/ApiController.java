@@ -29,7 +29,7 @@ public class ApiController {
 
     /** One row of the document list, with how far the review has got. */
     public record DocumentSummary(String id, String title, int caseCount, List<String> flags,
-                                  int reviewedFields, int totalFields) {
+                                  int reviewedFields, int totalFields, boolean added) {
     }
 
     /** A document's text with its extraction and the reviewer's decisions so far. */
@@ -96,6 +96,6 @@ public class ApiController {
         int cases = entry.extraction().path("cases").size();
         String title = entry.text().isBlank() ? NO_TEXT_TITLE : DocumentTitle.of(entry.text());
         return new DocumentSummary(entry.id(), title, cases, flags,
-                ReviewStore.reviewedCount(reviews.load(entry.id()), fieldIds), cases * catalog.fields().size());
+                ReviewStore.reviewedCount(reviews.load(entry.id()), fieldIds), cases * catalog.fields().size(), entry.added());
     }
 }

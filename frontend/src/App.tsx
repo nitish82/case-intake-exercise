@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from './api';
+import { AddDocumentDialog } from './components/AddDocumentDialog';
 import { CompareView } from './components/CompareView';
 import { DocumentPane } from './components/DocumentPane';
 import { FieldPanel } from './components/FieldPanel';
@@ -30,6 +31,9 @@ export function App() {
   const [documents, reloadDocuments] = useLoad(api.documents, 'documents');
   // Duplicates are a bonus: if they fail to load, the screen works without the banner.
   const [duplicates] = useLoad(api.duplicates, 'duplicates');
+  // Whether a document can be added from the screen; if this fails to load, the dialog simply says it cannot.
+  const [addSettings] = useLoad(api.settings, 'settings');
+  const [adding, setAdding] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   // Open the first document once the list is known.
@@ -195,7 +199,7 @@ export function App() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || compareId || editingFieldId || busy) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || compareId || adding || editingFieldId || busy) return;
       if (isTypingTarget(event.target)) return;
       const inFieldList = !!(event.target as HTMLElement | null)?.closest?.('.field-list');
       switch (event.key) {
@@ -234,7 +238,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [move, decide, selectedFieldId, editingFieldId, compareId, busy]);
+  }, [move, decide, selectedFieldId, editingFieldId, compareId, adding, busy]);
 
   const failed = [catalog, documents, detail].find((l) => l.state === 'error');
   const loading = [catalog, documents, detail].some((l) => l.state === 'loading');
@@ -275,6 +279,7 @@ export function App() {
         progressOf={progressOf}
         duplicate={duplicate}
         onCompare={setCompareId}
+        onAdd={() => setAdding(true)}
       />
 
       {failed && failed.state === 'error' ? (
@@ -332,6 +337,18 @@ export function App() {
             )}
           </section>
         </main>
+      )}
+
+      {adding && (
+        <AddDocumentDialog
+          settings={addSettings.state === 'ready' ? addSettings.data : { addDocuments: false, model: 'the model' }}
+          onAdded={(result) => {
+            setAdding(false);
+            reloadDocuments();
+            openDocument(result.id);
+          }}
+          onClose={() => setAdding(false)}
+        />
       )}
 
       {compareId && catalogData && detailData && group && otherDocument.state === 'ready' && otherDocument.data && (

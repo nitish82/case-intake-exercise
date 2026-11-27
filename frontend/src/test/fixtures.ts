@@ -154,8 +154,8 @@ export const transcribed: DocumentDetail = {
 };
 
 export const summaries: DocumentSummary[] = [
-  { id: 'X1', title: 'Rash report', caseCount: 2, flags: [], reviewedFields: 0, totalFields: 14 },
-  { id: 'X2', title: 'Damaged box', caseCount: 0, flags: ['no_adverse_event'], reviewedFields: 0, totalFields: 0 },
+  { id: 'X1', title: 'Rash report', caseCount: 2, flags: [], reviewedFields: 0, totalFields: 14, added: false },
+  { id: 'X2', title: 'Damaged box', caseCount: 0, flags: ['no_adverse_event'], reviewedFields: 0, totalFields: 0, added: false },
   {
     id: 'X3',
     title: '(no text: image-only PDF)',
@@ -163,9 +163,10 @@ export const summaries: DocumentSummary[] = [
     flags: ['unsupported_format'],
     reviewedFields: 0,
     totalFields: 0,
+    added: false,
   },
-  { id: 'X4', title: 'Second report', caseCount: 1, flags: [], reviewedFields: 0, totalFields: 7 },
-  { id: 'X5', title: 'Scanned form', caseCount: 1, flags: ['transcribed_from_image'], reviewedFields: 0, totalFields: 7 },
+  { id: 'X4', title: 'Second report', caseCount: 1, flags: [], reviewedFields: 0, totalFields: 7, added: false },
+  { id: 'X5', title: 'Scanned form', caseCount: 1, flags: ['transcribed_from_image'], reviewedFields: 0, totalFields: 7, added: false },
 ];
 
 export const duplicates: Duplicates = {
@@ -188,7 +189,17 @@ function reviewResponse(body: { action: string; value?: unknown; basedOn?: strin
 /** Decides the answer to a review request in a test; return undefined to use the default answer. */
 export type PatchHandler = (url: string, body: { action: string; value?: unknown; basedOn?: string }) => Response | undefined;
 
-export function mockApi(overrides: Record<string, () => Response | Promise<Response>> = {}, onPatch?: PatchHandler) {
+/** Decides the answer to adding a document in a test; return undefined to use the default answer. */
+export type PostHandler = (url: string, body: FormData) => Response | undefined;
+
+/** Documents added from the screen, so tests can see what was sent. */
+export const added: FormData[] = [];
+
+export function mockApi(
+  overrides: Record<string, () => Response | Promise<Response>> = {},
+  onPatch?: PatchHandler,
+  onPost?: PostHandler,
+) {
   const routes: Record<string, () => Response | Promise<Response>> = {
     '/api/catalog': () => Response.json(catalog),
     '/api/documents': () => Response.json(summaries),
@@ -199,11 +210,19 @@ export function mockApi(overrides: Record<string, () => Response | Promise<Respo
     '/api/documents/X5': () => Response.json(transcribed),
     '/api/documents/X1/reviews': () => Response.json({ cases: {} }),
     '/api/duplicates': () => Response.json(duplicates),
+    '/api/settings': () => Response.json({ addDocuments: true, model: 'claude/claude-haiku-5-5' }),
     ...overrides,
   };
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        const body = init.body as FormData;
+        added.push(body);
+        return Promise.resolve(
+          onPost?.(url, body) ?? Response.json({ id: 'U01', model: 'claude/claude-haiku-5-5', caseCount: 1, flags: [] }),
+        );
+      }
       if (init?.method === 'PATCH') {
         const body = JSON.parse(String(init.body)) as { action: string; value?: unknown; basedOn?: string };
         sent.push({ url, body });

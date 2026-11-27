@@ -266,8 +266,15 @@ Limits: updates arrive by polling, not push, so there can be up to eight seconds
 `A` accepts and `R` rejects, each moving on to the next field; `E` edits. Shortcuts are ignored while typing in a control, and the hints are shown under the field list.
 Not done: undo by keyboard, and shortcuts for the case switcher or the filters.
 
-**How these were tested.** Backend: 97 offline tests, including the review endpoint with refusals and conflicts, a check that `out/` is never modified, concurrent saves, duplicate checking, quote repair, the transcriber (attachment sent, file written, fixture records no bytes), the Claude client against a fake API, and replay of the stretch documents.
-Frontend: 42 offline tests, including a conflict, a refused save that is not a conflict, and picking up another reviewer's decision. I also ran the flow in a browser against the real backend: keyboard accept and reject, an out-of-range edit refused by the server with its message, a valid edit,
+**Adding a document from the screen (beyond the brief).** An "Add document" button takes a `.txt` or `.pdf` file or pasted text and an optional id. The server runs the
+same pipeline as the command line on it (one shared factory builds the Claude client for both), so a PDF without text is read as an image first, and the new document opens
+for review. The key is read from the server's environment and never reaches the browser. Everything is written under `uploads/`, which git ignores, so the committed outputs
+and `replay.sh` are untouched; added documents are marked in the picker. A refused id, a wrong file type, a missing key or a model failure each return a reason the dialog shows,
+and a failure leaves no half-added document. I tried it in the browser against Claude with a new report (it opened 20 seconds later with every field filled and the planted
+instruction ignored) and through the API with the scanned S03 PDF (read and extracted in 11 seconds). Limits: one request at a time, no duplicate check for added documents, and no way to remove one from the screen.
+
+**How these were tested.** Backend: 105 offline tests, including the review endpoint with refusals and conflicts, a check that `out/` is never modified, concurrent saves, duplicate checking, quote repair, the transcriber (attachment sent, file written, fixture records no bytes), the Claude client against a fake API, and replay of the stretch documents.
+Frontend: 49 offline tests, including a conflict, a refused save that is not a conflict, and picking up another reviewer's decision. I also ran the flow in a browser against the real backend: keyboard accept and reject, an out-of-range edit refused by the server with its message, a valid edit,
 the S01 and S02 comparison, and the transcribed S03 with its warning and PDF link.
 
 ## 6. What is missing or weak

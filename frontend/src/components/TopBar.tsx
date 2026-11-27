@@ -16,6 +16,7 @@ interface Props {
   /** Other documents that describe the same case as the open one, with why. */
   duplicate: { ids: string[]; reason?: string } | null;
   onCompare: (otherId: string) => void;
+  onAdd: () => void;
 }
 
 function caseWord(count: number): string {
@@ -42,6 +43,7 @@ export function TopBar(props: Props) {
               <option key={d.id} value={d.id}>
                 {d.id} · {d.title || 'Untitled'} · {caseWord(d.caseCount)}
                 {p.reviewed > 0 ? ` · ${p.reviewed}/${p.total} reviewed` : ''}
+                {d.added ? ' · added' : ''}
               </option>
             );
           })}
@@ -79,6 +81,10 @@ export function TopBar(props: Props) {
             <span aria-hidden="true">⧉</span> Same case as {id} · Compare
           </button>
         ))}
+
+      <button type="button" className="button button-quiet add-button" onClick={props.onAdd}>
+        <span aria-hidden="true">＋</span> Add document
+      </button>
 
       {cases.length > 1 && (
         <div className="case-tabs" role="tablist" aria-label="Cases in this document">

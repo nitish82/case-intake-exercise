@@ -88,6 +88,22 @@ export interface DocumentSummary {
   flags: string[];
   reviewedFields: number;
   totalFields: number;
+  /** Added from the screen rather than part of the submitted set. */
+  added: boolean;
+}
+
+/** Whether the server can process a document added from the screen (it needs a model key), and with which model. */
+export interface AddSettings {
+  addDocuments: boolean;
+  model: string;
+}
+
+/** What the server returns once an added document has been processed. */
+export interface AddResult {
+  id: string;
+  model: string;
+  caseCount: number;
+  flags: string[];
 }
 
 export interface DocumentDetail {

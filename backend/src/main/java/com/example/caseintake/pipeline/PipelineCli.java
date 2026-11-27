@@ -3,14 +3,11 @@ package com.example.caseintake.pipeline;
 import com.example.caseintake.catalog.Catalog;
 import com.example.caseintake.catalog.CatalogLoader;
 import com.example.caseintake.llm.FixtureStore;
-import com.example.caseintake.llm.ClaudeClient;
+import com.example.caseintake.llm.ClaudeClients;
 import com.example.caseintake.llm.LlmClient;
-import com.example.caseintake.llm.PacingLlmClient;
-import com.example.caseintake.llm.RecordingLlmClient;
 import com.example.caseintake.llm.ReplayLlmClient;
 
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -41,12 +38,6 @@ public final class PipelineCli {
     private static final String TRANSCRIBE = "transcribe";
     private static final String PROVIDER_CLAUDE = "claude";
     private static final String DEFAULT_PROVIDER = PROVIDER_CLAUDE;
-    private static final String DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5";
-    private static final String CLAUDE_KEY_VARIABLE = "ANTHROPIC_API_KEY";
-    private static final int MAX_ATTEMPTS = 6;
-    private static final Duration RETRY_BASE_DELAY = Duration.ofSeconds(5);
-    /** Gap between calls, so a burst of documents stays inside the provider's per-minute limits. */
-    private static final long DEFAULT_CLAUDE_INTERVAL_MS = 1_000;
 
     private PipelineCli() {
     }
@@ -98,21 +89,12 @@ public final class PipelineCli {
 
     private static LlmClient liveClient(Map<String, String> options, FixtureStore fixtures) {
         String provider = options.getOrDefault("provider", DEFAULT_PROVIDER);
-        LlmClient client;
-        long defaultInterval;
-        switch (provider) {
-            case PROVIDER_CLAUDE -> {
-                client = new ClaudeClient(new ClaudeClient.Settings(
-                        ClaudeClient.Settings.DEFAULT_BASE_URL, options.getOrDefault("model", DEFAULT_CLAUDE_MODEL),
-                        System.getenv(CLAUDE_KEY_VARIABLE), MAX_ATTEMPTS, RETRY_BASE_DELAY,
-                        ClaudeClient.Settings.DEFAULT_MAX_TOKENS));
-                defaultInterval = DEFAULT_CLAUDE_INTERVAL_MS;
-            }
-            default -> throw new IllegalArgumentException(
-                    "Unknown provider '" + provider + "'. Supported: " + PROVIDER_CLAUDE);
+        if (!PROVIDER_CLAUDE.equals(provider)) {
+            throw new IllegalArgumentException("Unknown provider '" + provider + "'. Supported: " + PROVIDER_CLAUDE);
         }
-        long interval = Long.parseLong(options.getOrDefault("min-interval-ms", String.valueOf(defaultInterval)));
-        return new RecordingLlmClient(new PacingLlmClient(client, Duration.ofMillis(interval)), fixtures);
+        long interval = Long.parseLong(options.getOrDefault("min-interval-ms", String.valueOf(ClaudeClients.DEFAULT_INTERVAL_MS)));
+        return ClaudeClients.recording(options.getOrDefault("model", ClaudeClients.DEFAULT_MODEL),
+                System.getenv(ClaudeClients.KEY_VARIABLE), interval, fixtures);
     }
 
     private static Map<String, String> parseOptions(String[] args) {

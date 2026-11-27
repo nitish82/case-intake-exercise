@@ -56,7 +56,8 @@ public class Transcriber {
         return written;
     }
 
-    String transcribe(String documentId, Path pdf) throws IOException {
+    /** Reads one PDF with the model and returns the cleaned text. Nothing is written to disk. */
+    public String transcribe(String documentId, Path pdf) throws IOException {
         LlmRequest.Attachment file = new LlmRequest.Attachment(pdf.getFileName().toString(), PDF_TYPE, Files.readAllBytes(pdf));
         LlmRequest request = new LlmRequest(documentId + EXCHANGE_SUFFIX, template(), USER_PROMPT, List.of(file), false);
         String text = clean(llm.complete(request).text());

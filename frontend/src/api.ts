@@ -1,4 +1,6 @@
 import type {
+  AddResult,
+  AddSettings,
   Catalog,
   DocumentDetail,
   DocumentSummary,
@@ -55,6 +57,14 @@ export const api = {
   document: (id: string) => getJson<DocumentDetail>(`/api/documents/${encodeURIComponent(id)}`),
   reviews: (id: string) => getJson<Reviews>(`/api/documents/${encodeURIComponent(id)}/reviews`),
   duplicates: () => getJson<Duplicates>('/api/duplicates'),
+  settings: () => getJson<AddSettings>('/api/settings'),
+  /** Sends a .txt or .pdf file, or pasted text, with an optional id. The server runs the pipeline on it before answering. */
+  addDocument: async (form: FormData): Promise<AddResult> => {
+    const path = '/api/documents';
+    const response = await fetch(path, { method: 'POST', body: form });
+    if (!response.ok) throw await failure(path, response);
+    return (await response.json()) as AddResult;
+  },
   review: async (request: ReviewRequest): Promise<ReviewResult> => {
     const path =
       `/api/documents/${encodeURIComponent(request.documentId)}/cases/${request.caseIndex}` +

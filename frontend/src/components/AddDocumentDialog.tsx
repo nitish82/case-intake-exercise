@@ -1,0 +1,150 @@
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
+import { api } from '../api';
+import type { AddResult, AddSettings } from '../types';
+
+interface Props {
+  /** null while the server's answer is not in yet. */
+  settings: AddSettings | null;
+  onAdded: (result: AddResult) => void;
+  onClose: () => void;
+}
+
+type Source = 'file' | 'text';
+
+const ID_PATTERN = /^[A-Za-z0-9_-]{1,40}$/;
+
+/**
+ * Adds a report from the screen. The server reads a PDF into text if needed, extracts the fields with the model and
+ * records the exchange, exactly as the command line does, then the new document opens for review.
+ */
+export function AddDocumentDialog({ settings, onAdded, onClose }: Props) {
+  const [source, setSource] = useState<Source>('file');
+  const [file, setFile] = useState<File | null>(null);
+  const [text, setText] = useState('');
+  const [id, setId] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const enabled = settings?.addDocuments ?? false;
+  const idProblem = id.trim() !== '' && !ID_PATTERN.test(id.trim()) ? 'Use letters, digits, hyphens or underscores.' : null;
+  const ready = enabled && !busy && !idProblem && (source === 'file' ? file !== null : text.trim() !== '');
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !busy) onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [busy, onClose]);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!ready) return;
+    const form = new FormData();
+    if (source === 'file' && file) form.append('file', file);
+    if (source === 'text') form.append('text', text);
+    if (id.trim()) form.append('id', id.trim());
+    setBusy(true);
+    setError(null);
+    try {
+      onAdded(await api.addDocument(form));
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'The document could not be added');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="add-title">
+      <form className="dialog" onSubmit={submit}>
+        <header className="dialog-head">
+          <h2 id="add-title" className="dialog-title">
+            Add a document
+          </h2>
+          <p className="dialog-sub">
+            The fields are extracted with {settings?.model ?? 'the model'}, the same way as for the submitted documents. A PDF
+            without text is read as an image first.
+          </p>
+        </header>
+
+        {!enabled && settings && (
+          <p className="dialog-warning" role="note">
+            Adding documents needs a model key on the server. Stop the server, set <code>ANTHROPIC_API_KEY</code> in that
+            terminal, and start it again. Reviewing works without it.
+          </p>
+        )}
+
+        <div className="segmented" role="group" aria-label="How to add the document">
+          <button type="button" className="segment" aria-pressed={source === 'file'} onClick={() => setSource('file')}>
+            Choose a file
+          </button>
+          <button type="button" className="segment" aria-pressed={source === 'text'} onClick={() => setSource('text')}>
+            Paste text
+          </button>
+        </div>
+
+        {source === 'file' ? (
+          <label className="dialog-field" htmlFor="add-file">
+            <span className="dialog-label">Report file (.txt or .pdf)</span>
+            <input
+              id="add-file"
+              type="file"
+              accept=".txt,.pdf,text/plain,application/pdf"
+              disabled={busy}
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+          </label>
+        ) : (
+          <label className="dialog-field" htmlFor="add-text">
+            <span className="dialog-label">Report text</span>
+            <textarea
+              id="add-text"
+              className="control dialog-text"
+              rows={9}
+              disabled={busy}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Paste the full report here"
+            />
+          </label>
+        )}
+
+        <label className="dialog-field" htmlFor="add-id">
+          <span className="dialog-label">Document id (optional)</span>
+          <input
+            id="add-id"
+            className="control dialog-id"
+            disabled={busy}
+            value={id}
+            onChange={(e) => setId(e.target.value)}
+            placeholder="Left empty: U01, U02, ..."
+          />
+          {idProblem && <span className="editor-error">{idProblem}</span>}
+        </label>
+
+        {busy && (
+          <p className="dialog-progress" role="status">
+            <span className="spinner" aria-hidden="true" /> Reading the document with the model. This usually takes 10 to 30
+            seconds.
+          </p>
+        )}
+        {error && (
+          <p className="editor-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <div className="dialog-actions">
+          <button type="submit" className="button" disabled={!ready}>
+            {busy ? 'Adding…' : 'Add and open'}
+          </button>
+          <button type="button" className="button button-quiet" disabled={busy} onClick={onClose}>
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

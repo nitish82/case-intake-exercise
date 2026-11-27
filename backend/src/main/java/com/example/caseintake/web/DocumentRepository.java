@@ -12,6 +12,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -26,8 +27,11 @@ public class DocumentRepository {
     private static final String STRETCH_FOLDER = "stretch";
     private static final String TRANSCRIBED_FOLDER = "transcribed";
 
-    /** A document and the extraction made from it. text is empty for a document with no text file (an image-only PDF). */
-    public record Entry(String id, String text, JsonNode extraction) {
+    /**
+     * A document and the extraction made from it. text is empty for a document with no text file (an image-only PDF).
+     * added is true for a document added from the screen rather than committed with the submission.
+     */
+    public record Entry(String id, String text, JsonNode extraction, boolean added) {
     }
 
     private final AppProperties properties;
@@ -52,8 +56,45 @@ public class DocumentRepository {
         return Files.exists(file) ? readJson(file) : mapper.createObjectNode().set("groups", mapper.createArrayNode());
     }
 
+    /** Committed documents first, then the ones added from the screen, each in id order. */
     public List<String> ids() {
-        try (Stream<Path> files = Files.list(properties.out())) {
+        List<String> ids = new ArrayList<>(idsIn(properties.out()));
+        idsIn(uploadedOut()).stream().filter(id -> !ids.contains(id)).forEach(ids::add);
+        return ids;
+    }
+
+    public Optional<Entry> find(String id) {
+        if (!id.matches(ID_PATTERN)) {
+            return Optional.empty();
+        }
+        Path committed = properties.out().resolve(id + JSON_EXTENSION);
+        Path added = uploadedOut().resolve(id + JSON_EXTENSION);
+        Path extraction = Files.exists(committed) ? committed : added;
+        if (!Files.exists(extraction)) {
+            return Optional.empty();
+        }
+        String text = textFile(id).map(DocumentRepository::readText).orElse("");
+        return Optional.of(new Entry(id, text, readJson(extraction), extraction.equals(added)));
+    }
+
+    /** Whether the id is taken by any document, committed or added, with or without an extraction. */
+    public boolean exists(String id) {
+        return find(id).isPresent() || textFile(id).isPresent() || originalPdf(id).isPresent();
+    }
+
+    private Path uploadedOut() {
+        return properties.uploads().resolve("out");
+    }
+
+    private Path uploadedDocuments() {
+        return properties.uploads().resolve("documents");
+    }
+
+    private static List<String> idsIn(Path folder) {
+        if (!Files.isDirectory(folder)) {
+            return List.of();
+        }
+        try (Stream<Path> files = Files.list(folder)) {
             return files.map(p -> p.getFileName().toString())
                     .filter(n -> n.endsWith(JSON_EXTENSION))
                     .map(n -> n.substring(0, n.length() - JSON_EXTENSION.length()))
@@ -62,27 +103,16 @@ public class DocumentRepository {
                     .sorted()
                     .toList();
         } catch (IOException e) {
-            throw new UncheckedIOException("Cannot list " + properties.out(), e);
+            throw new UncheckedIOException("Cannot list " + folder, e);
         }
-    }
-
-    public Optional<Entry> find(String id) {
-        if (!id.matches(ID_PATTERN)) {
-            return Optional.empty();
-        }
-        Path extraction = properties.out().resolve(id + JSON_EXTENSION);
-        if (!Files.exists(extraction)) {
-            return Optional.empty();
-        }
-        String text = textFile(id).map(DocumentRepository::readText).orElse("");
-        return Optional.of(new Entry(id, text, readJson(extraction)));
     }
 
     /** The text file: one that came with the document, or else a model's transcription of its image-only PDF. */
     private Optional<Path> textFile(String id) {
         Path stretch = properties.documents().resolve(STRETCH_FOLDER);
         return Stream.of(properties.documents(), stretch,
-                        properties.documents().resolve(TRANSCRIBED_FOLDER), stretch.resolve(TRANSCRIBED_FOLDER))
+                        properties.documents().resolve(TRANSCRIBED_FOLDER), stretch.resolve(TRANSCRIBED_FOLDER),
+                        uploadedDocuments(), uploadedDocuments().resolve(TRANSCRIBED_FOLDER))
                 .map(dir -> dir.resolve(id + TEXT_EXTENSION))
                 .filter(Files::exists)
                 .findFirst();
@@ -93,7 +123,7 @@ public class DocumentRepository {
         if (!id.matches(ID_PATTERN)) {
             return Optional.empty();
         }
-        return Stream.of(properties.documents(), properties.documents().resolve(STRETCH_FOLDER))
+        return Stream.of(properties.documents(), properties.documents().resolve(STRETCH_FOLDER), uploadedDocuments())
                 .map(dir -> dir.resolve(id + ".pdf"))
                 .filter(Files::exists)
                 .findFirst();

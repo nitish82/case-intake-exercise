@@ -29,6 +29,23 @@ This builds the backend, installs the UI dependencies, and starts the API on <ht
 Start the backend from the repository root: it finds `catalog/`, `documents/` and `out/` relative to where it runs
 (override with `--app.catalog=`, `--app.documents=`, `--app.out=`).
 
+## Add a document from the screen
+
+Click **Add document** in the top bar, then choose a `.txt` or `.pdf` file or paste the report text, optionally give it an id
+(left empty it becomes `U01`, `U02`, ...), and click **Add and open**. The server runs the same pipeline as the command line on it
+(a PDF without text is read as an image first) and the new document opens for review, usually within 10 to 30 seconds.
+
+This needs the model key in the terminal that starts the server, for example:
+
+```bash
+export ANTHROPIC_API_KEY=...        # PowerShell: $env:ANTHROPIC_API_KEY = "..."
+./start.sh
+```
+
+Without a key, reviewing works as usual and the dialog explains how to enable adding. The key stays on the server and is never sent
+to the browser. Added documents, their outputs and their recordings are written under `uploads/` (not committed), never into
+`documents/`, `out/` or `fixtures/`, so `replay.sh` still reproduces the submitted outputs. They are marked "added" in the document picker.
+
 ## Rebuild `out/` from the recordings, no key and no network
 
 ```bash
@@ -84,8 +101,8 @@ and add a case in `PipelineCli`.
 ## Tests and checks
 
 ```bash
-cd backend && ./mvnw test           # 97 tests, offline
-cd frontend && npm test             # 42 tests, offline
+cd backend && ./mvnw test           # 105 tests, offline
+cd frontend && npm test             # 49 tests, offline
 cd frontend && npx tsc --noEmit     # type check
 python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
 ```
@@ -100,6 +117,8 @@ python tools/check.py --catalog catalog/field_catalog.json --answers answers --o
 | `GET /api/documents/{id}/reviews` | Just the reviewer's decisions (the screen polls this) |
 | `GET /api/documents/{id}/original` | The document's original PDF, for checking a transcription against it |
 | `GET /api/duplicates` | Groups of documents that describe the same case |
+| `GET /api/settings` | Whether documents can be added from the screen, and with which model |
+| `POST /api/documents` | Add a document: multipart form with `file` (.txt or .pdf) or `text`, and an optional `id` |
 | `PATCH /api/documents/{id}/cases/{caseIndex}/fields/{fieldId}` | Record a decision: body `{"action":"accept"}`, `reject`, `clear`, or `{"action":"edit","value":...}` |
 
 An edit is checked against the catalog and refused with the reason (HTTP 400) if the value is not valid.
@@ -135,6 +154,7 @@ answers/      reference answers for D01, D02, D03, D05
 fixtures/     recorded model exchanges, one file per document
 out/          pipeline output, one file per document, and duplicates.json
 reviews/      reviewer decisions written by the API at runtime (not committed)
+uploads/      documents added from the screen, with their outputs and recordings (not committed)
 backend/      Spring Boot: catalog/, llm/, pipeline/, web/
 frontend/     React UI
 docs/         the UI design prompt
