@@ -71,12 +71,12 @@ export function CompareView({ catalog, current, other, group, onClose }: Props) 
   }, [onClose]);
 
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-label="Compare duplicate documents">
+    <div className="overlay" role="dialog" aria-modal="true" aria-label="Compare possible duplicates">
       <div className="compare">
         <header className="compare-head">
           <div>
             <h2 className="compare-title">
-              {current.id} and {other.id} describe the same case
+              {current.id} and {other.id} may describe the same case
             </h2>
             {group.reason && <p className="compare-reason">{group.reason}</p>}
           </div>
@@ -120,7 +120,7 @@ export function CompareView({ catalog, current, other, group, onClose }: Props) 
                 ))}
               </tbody>
             </table>
-            {severalCases && <p className="note">Compared on the first case of each document.</p>}
+            {severalCases && <p className="note">Only the first case of each report is compared.</p>}
           </div>
 
           <div className="compare-texts">
@@ -128,11 +128,11 @@ export function CompareView({ catalog, current, other, group, onClose }: Props) 
               <section key={doc.id} className="doc-pane" aria-label={`Text of ${doc.id}`}>
                 <header className="pane-head">
                   <h3 className="pane-title">{doc.id}</h3>
-                  <span className="pane-meta">Source text</span>
+                  <span className="pane-meta">Report</span>
                 </header>
                 <div className="doc-scroll">
                   <div className="doc-text" tabIndex={0}>
-                    {doc.text || 'No text available.'}
+                    {doc.text || 'No text is available for this report.'}
                   </div>
                 </div>
               </section>

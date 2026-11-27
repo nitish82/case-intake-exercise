@@ -31,7 +31,7 @@ async function openDialog() {
   render(<App />);
   await screen.findByText('A text field');
   await user.click(screen.getByRole('button', { name: /Add document/ }));
-  const dialog = await screen.findByRole('dialog', { name: 'Add a document' });
+  const dialog = await screen.findByRole('dialog', { name: 'Add a report' });
   return { user, dialog };
 }
 
@@ -50,7 +50,7 @@ describe('adding a document from the screen', () => {
     const { user, dialog } = await openDialog();
     await user.click(within(dialog).getByRole('button', { name: 'Paste text' }));
     await user.type(within(dialog).getByLabelText('Report text'), 'A nurse reports a 67-year-old man with a bleed.');
-    await user.type(within(dialog).getByLabelText(/Document id/), 'U01');
+    await user.type(within(dialog).getByLabelText(/Report ID/), 'U01');
     mockApi(afterAdding);
 
     await user.click(within(dialog).getByRole('button', { name: 'Add and open' }));
@@ -83,7 +83,7 @@ describe('adding a document from the screen', () => {
     const { user, dialog } = await openDialog();
     await user.click(within(dialog).getByRole('button', { name: 'Paste text' }));
     await user.type(within(dialog).getByLabelText('Report text'), 'Some report');
-    await user.type(within(dialog).getByLabelText(/Document id/), 'D01');
+    await user.type(within(dialog).getByLabelText(/Report ID/), 'D01');
     await user.click(within(dialog).getByRole('button', { name: 'Add and open' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('already exists');
@@ -94,15 +94,15 @@ describe('adding a document from the screen', () => {
     const { user, dialog } = await openDialog();
     await user.click(within(dialog).getByRole('button', { name: 'Paste text' }));
     await user.type(within(dialog).getByLabelText('Report text'), 'Some report');
-    await user.type(within(dialog).getByLabelText(/Document id/), 'bad id!');
-    expect(within(dialog).getByText(/letters, digits/)).toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText(/Report ID/), 'bad id!');
+    expect(within(dialog).getByText(/letters, numbers/)).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Add and open' })).toBeDisabled();
   });
 
   it('explains how to enable adding when the server has no model key', async () => {
     mockApi({ '/api/settings': () => Response.json({ addDocuments: false, model: 'claude/claude-haiku-5-5', passwordRequired: false }) });
     const { user, dialog } = await openDialog();
-    expect(within(dialog).getByRole('note')).toHaveTextContent('ANTHROPIC_API_KEY');
+    expect(within(dialog).getByRole('note')).toHaveTextContent('An administrator needs to connect the AI service');
     await user.click(within(dialog).getByRole('button', { name: 'Paste text' }));
     await user.type(within(dialog).getByLabelText('Report text'), 'Some report');
     expect(within(dialog).getByRole('button', { name: 'Add and open' })).toBeDisabled();
@@ -125,7 +125,7 @@ describe('adding a document from the screen', () => {
     await user.type(within(dialog).getByLabelText('Report text'), 'Some report');
     expect(within(dialog).getByRole('button', { name: 'Add and open' })).toBeDisabled();
 
-    await user.type(within(dialog).getByLabelText('Password for adding documents'), 'correct horse');
+    await user.type(within(dialog).getByLabelText('Password'), 'correct horse');
     await user.click(within(dialog).getByRole('button', { name: 'Add and open' }));
 
     await waitFor(() => expect(added).toHaveLength(1));
@@ -143,13 +143,13 @@ describe('adding a document from the screen', () => {
     const { user, dialog } = await openDialog();
     await user.click(within(dialog).getByRole('button', { name: 'Paste text' }));
     await user.type(within(dialog).getByLabelText('Report text'), 'Some report');
-    await user.type(within(dialog).getByLabelText('Password for adding documents'), 'guess');
+    await user.type(within(dialog).getByLabelText('Password'), 'guess');
     await user.click(within(dialog).getByRole('button', { name: 'Add and open' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent('password');
   });
 
   it('does not ask for a password when the server does not need one', async () => {
     const { dialog } = await openDialog();
-    expect(within(dialog).queryByLabelText('Password for adding documents')).not.toBeInTheDocument();
+    expect(within(dialog).queryByLabelText('Password')).not.toBeInTheDocument();
   });
 });

@@ -12,6 +12,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -45,6 +47,7 @@ public class UploadService {
     private static final String TRANSCRIBED_FOLDER = "transcribed";
     private static final char BYTE_ORDER_MARK = '﻿';
     private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+    private static final Logger LOG = LoggerFactory.getLogger(UploadService.class);
 
     private final AppProperties properties;
     private final DocumentRepository repository;
@@ -72,8 +75,9 @@ public class UploadService {
         }
         String id = chooseId(requestedId);
         if (!llmFactory.available()) {
-            throw refuse(HttpStatus.SERVICE_UNAVAILABLE, "Adding documents needs a model key on the server. "
-                    + "Stop the server, set ANTHROPIC_API_KEY in that terminal, and start it again.");
+            LOG.warn("A report was sent to be added, but no model key is set. Set ANTHROPIC_API_KEY for the server and restart it.");
+            throw refuse(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Adding reports isn't available on this server yet. An administrator needs to connect the AI service.");
         }
         LlmClient llm = llmFactory.create(new FixtureStore(properties.uploads().resolve("fixtures")));
 
@@ -109,7 +113,8 @@ public class UploadService {
             return new Uploaded(id, result.path("model").asText(), result.path("cases").size(), flags);
         } catch (LlmException | ExtractionException e) {
             removeQuietly(written);
-            throw refuse(HttpStatus.BAD_GATEWAY, "The model could not process the document: " + e.getMessage());
+            LOG.error("The model could not process added report {}: {}", id, e.getMessage());
+            throw refuse(HttpStatus.BAD_GATEWAY, "The report couldn't be processed right now. Please try again in a few minutes.");
         } catch (IOException e) {
             removeQuietly(written);
             throw new UncheckedIOException("Cannot store the added document", e);
@@ -127,10 +132,10 @@ public class UploadService {
             }
         }
         if (!id.matches(ID_PATTERN)) {
-            throw refuse(HttpStatus.BAD_REQUEST, "Use 1 to 40 letters, digits, hyphens or underscores for the id.");
+            throw refuse(HttpStatus.BAD_REQUEST, "Report IDs can use up to 40 letters, numbers, hyphens or underscores.");
         }
         if (repository.exists(id)) {
-            throw refuse(HttpStatus.CONFLICT, "A document called " + id + " already exists. Choose another id.");
+            throw refuse(HttpStatus.CONFLICT, "A report with the ID " + id + " already exists. Choose another ID.");
         }
         return id;
     }

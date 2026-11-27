@@ -67,7 +67,7 @@ class CatalogChangeReplayTest {
         JsonNode fields = replayD01(catalog).path("cases").path(0).path("fields");
 
         assertThat(fields.path("added_later").path("status").asText()).isEqualTo("unknown");
-        assertThat(fields.path("added_later").path("note").asText()).contains("no value");
+        assertThat(fields.path("added_later").path("note").asText()).contains("No value was found");
         assertThat(fields.size()).isEqualTo(JSON.valueToTree(CatalogLoader.load(catalog).fields()).size());
     }
 

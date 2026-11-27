@@ -18,9 +18,9 @@ export function RiskBadge({ risk }: { risk: Risk }) {
   const spec = SPECS[risk];
   const title =
     risk === 'unknown'
-      ? 'The document does not state this value'
+      ? 'Not stated in the report'
       : risk === 'conflict'
-        ? 'The document states incompatible values'
+        ? 'The report gives conflicting values'
         : `${spec.label} confidence`;
   return (
     <span className="badge" data-risk={risk} title={title}>

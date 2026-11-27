@@ -83,8 +83,8 @@ public class ReviewStore {
 
         JsonNode existing = forCase.get(fieldId);
         if (basedOn != null && !basedOn.equals(stampOf(existing))) {
-            throw new ConflictException("This field was changed by someone else after you opened it. "
-                    + "The screen has been refreshed with their decision; review it again.", existing);
+            throw new ConflictException("This field was just changed by someone else. "
+                    + "Their decision is now shown; please review it again.", existing);
         }
 
         if (decision == null) {

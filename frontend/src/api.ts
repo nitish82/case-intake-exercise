@@ -21,7 +21,7 @@ export class ApiError extends Error {
   }
 }
 
-async function failure(path: string, response: Response): Promise<ApiError> {
+async function failure(response: Response): Promise<ApiError> {
   // The server explains a refusal in the body (for example why an edited value is not valid).
   try {
     const body = (await response.json()) as { message?: string };
@@ -29,12 +29,13 @@ async function failure(path: string, response: Response): Promise<ApiError> {
   } catch {
     // No readable body: fall through to the status line.
   }
-  return new ApiError(`${path} returned ${response.status}`, response.status);
+  // Keep the technical detail off the screen; the status code is enough to tell support what happened.
+  return new ApiError(`Something went wrong (error ${response.status}). Please try again.`, response.status);
 }
 
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(path);
-  if (!response.ok) throw await failure(path, response);
+  if (!response.ok) throw await failure(response);
   return (await response.json()) as T;
 }
 
@@ -63,7 +64,7 @@ export const api = {
     const path = '/api/documents';
     const headers: Record<string, string> = password ? { 'X-Upload-Password': password } : {};
     const response = await fetch(path, { method: 'POST', body: form, headers });
-    if (!response.ok) throw await failure(path, response);
+    if (!response.ok) throw await failure(response);
     return (await response.json()) as AddResult;
   },
   review: async (request: ReviewRequest): Promise<ReviewResult> => {
@@ -75,7 +76,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: request.action, value: request.value, basedOn: request.basedOn }),
     });
-    if (!response.ok) throw await failure(path, response);
+    if (!response.ok) throw await failure(response);
     return (await response.json()) as ReviewResult;
   },
 };

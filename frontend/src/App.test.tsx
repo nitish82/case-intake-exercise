@@ -35,7 +35,7 @@ describe('review screen', () => {
     expect(screen.getByLabelText('A date field')).toHaveAttribute('type', 'date');
     expect(screen.getByLabelText('A date field')).toHaveValue('2026-03-04');
     // The unambiguous ISO date is also shown as text, because browsers show dates in the viewer's locale.
-    expect(screen.getByTitle('ISO 8601 date, year-month-day')).toHaveTextContent('2026-03-04');
+    expect(screen.getByTitle('Year-month-day')).toHaveTextContent('2026-03-04');
     const multi = within(screen.getByRole('group', { name: 'A multi field' })).getAllByRole('checkbox');
     expect(multi).toHaveLength(2);
     expect(multi.every((box) => (box as HTMLInputElement).checked)).toBe(true);
@@ -57,10 +57,10 @@ describe('review screen', () => {
     render(<App />);
     await screen.findByText('A text field');
     // One field is explicitly unknown; the field the output never mentions is shown as unknown too, not hidden.
-    expect(screen.getAllByText('Not stated in the document')).toHaveLength(2);
-    expect(screen.getByText('Document states conflicting values')).toBeInTheDocument();
-    expect(screen.getAllByTitle('The document does not state this value')).toHaveLength(2);
-    expect(screen.getByTitle('The document states incompatible values')).toBeInTheDocument();
+    expect(screen.getAllByText('Not stated in the report')).toHaveLength(2);
+    expect(screen.getByText('The report gives conflicting values')).toBeInTheDocument();
+    expect(screen.getAllByTitle('Not stated in the report')).toHaveLength(2);
+    expect(screen.getByTitle('The report gives conflicting values')).toBeInTheDocument();
   });
 
   it('highlights the quote when a field is selected, and selects the field when a quote is clicked', async () => {
@@ -95,7 +95,7 @@ describe('review screen', () => {
     render(<App />);
     await screen.findByText('A text field');
     await user.click(screen.getByRole('tab', { name: 'Second patient' }));
-    expect(screen.getAllByText('Not stated in the document').length).toBeGreaterThan(1);
+    expect(screen.getAllByText('Not stated in the report').length).toBeGreaterThan(1);
   });
 
   it('shows an intentional empty state for a document with no case, with its reason and text', async () => {
@@ -103,8 +103,8 @@ describe('review screen', () => {
     render(<App />);
     await screen.findByText('A text field');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Document' }), 'X2');
-    expect(await screen.findByText('No case in this document')).toBeInTheDocument();
-    expect(screen.getAllByText('no_adverse_event').length).toBeGreaterThan(0);
+    expect(await screen.findByText('No reportable case found')).toBeInTheDocument();
+    expect(screen.getAllByText('No adverse event').length).toBeGreaterThan(0);
     expect(screen.getByText('A complaint about a damaged box.')).toBeInTheDocument();
   });
 
@@ -112,7 +112,7 @@ describe('review screen', () => {
     mockApi({ '/api/catalog': () => new Response('boom', { status: 500 }) });
     const user = userEvent.setup();
     render(<App />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('/api/catalog returned 500');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong (error 500)');
 
     mockApi();
     await user.click(screen.getByRole('button', { name: 'Try again' }));

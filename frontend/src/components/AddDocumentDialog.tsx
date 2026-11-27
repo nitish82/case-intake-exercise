@@ -29,7 +29,7 @@ export function AddDocumentDialog({ settings, onAdded, onClose }: Props) {
 
   const enabled = settings?.addDocuments ?? false;
   const needsPassword = settings?.passwordRequired ?? false;
-  const idProblem = id.trim() !== '' && !ID_PATTERN.test(id.trim()) ? 'Use letters, digits, hyphens or underscores.' : null;
+  const idProblem = id.trim() !== '' && !ID_PATTERN.test(id.trim()) ? 'Use only letters, numbers, hyphens or underscores.' : null;
   const ready =
     enabled &&
     !busy &&
@@ -57,7 +57,7 @@ export function AddDocumentDialog({ settings, onAdded, onClose }: Props) {
     try {
       onAdded(await api.addDocument(form, needsPassword ? password : undefined));
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'The document could not be added');
+      setError(e instanceof Error ? e.message : "The report couldn't be added. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -68,7 +68,7 @@ export function AddDocumentDialog({ settings, onAdded, onClose }: Props) {
       <form className="dialog" onSubmit={submit}>
         <header className="dialog-head">
           <h2 id="add-title" className="dialog-title">
-            Add a document
+            Add a report
           </h2>
           <p className="dialog-sub">
             Upload a report as a text file or PDF, or paste its text. The case fields are filled in automatically and the
@@ -78,12 +78,12 @@ export function AddDocumentDialog({ settings, onAdded, onClose }: Props) {
 
         {!enabled && settings && (
           <p className="dialog-warning" role="note">
-            Adding documents needs a model key on the server. Stop the server, set <code>ANTHROPIC_API_KEY</code> in that
-            terminal, and start it again. Reviewing works without it.
+            Adding reports isn't available on this server yet. An administrator needs to connect the AI service. You can still
+            review the existing reports.
           </p>
         )}
 
-        <div className="segmented" role="group" aria-label="How to add the document">
+        <div className="segmented" role="group" aria-label="How to add the report">
           <button type="button" className="segment" aria-pressed={source === 'file'} onClick={() => setSource('file')}>
             Choose a file
           </button>
@@ -94,7 +94,7 @@ export function AddDocumentDialog({ settings, onAdded, onClose }: Props) {
 
         {source === 'file' ? (
           <label className="dialog-field" htmlFor="add-file">
-            <span className="dialog-label">Report file (.txt or .pdf)</span>
+            <span className="dialog-label">Report file (.txt or .pdf, up to 10 MB)</span>
             <input
               id="add-file"
               type="file"
@@ -119,21 +119,21 @@ export function AddDocumentDialog({ settings, onAdded, onClose }: Props) {
         )}
 
         <label className="dialog-field" htmlFor="add-id">
-          <span className="dialog-label">Document id (optional)</span>
+          <span className="dialog-label">Report ID (optional)</span>
           <input
             id="add-id"
             className="control dialog-id"
             disabled={busy}
             value={id}
             onChange={(e) => setId(e.target.value)}
-            placeholder="Left empty: U01, U02, ..."
+            placeholder="Assigned automatically if left blank"
           />
           {idProblem && <span className="editor-error">{idProblem}</span>}
         </label>
 
         {needsPassword && (
           <label className="dialog-field" htmlFor="add-password">
-            <span className="dialog-label">Password for adding documents</span>
+            <span className="dialog-label">Password</span>
             <input
               id="add-password"
               className="control dialog-id"
@@ -148,8 +148,8 @@ export function AddDocumentDialog({ settings, onAdded, onClose }: Props) {
 
         {busy && (
           <p className="dialog-progress" role="status">
-            <span className="spinner" aria-hidden="true" /> Reading the document with the model. This usually takes 10 to 30
-            seconds.
+            <span className="spinner" aria-hidden="true" /> Reading the report and filling in the fields. This usually takes 10
+            to 30 seconds.
           </p>
         )}
         {error && (

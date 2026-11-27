@@ -85,7 +85,7 @@ public class ReviewController {
                 Optional<String> problem = ValueValidator.problem(field, request.value());
                 if (problem.isPresent()) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                            "The value is not valid for " + field.label() + ": " + problem.get());
+                            "That value can't be saved for " + field.label() + ": " + problem.get() + ".");
                 }
                 yield stamp(action, request.value());
             }

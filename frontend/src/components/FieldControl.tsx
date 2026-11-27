@@ -16,10 +16,10 @@ function asList(value: unknown): string[] {
 /** Renders a value with the control its catalog type calls for. Values are shown, not edited, in this view. */
 export function FieldControl({ def, result }: Props) {
   if (result.status === 'unknown') {
-    return <p className="placeholder">Not stated in the document</p>;
+    return <p className="placeholder">Not stated in the report</p>;
   }
   if (result.status === 'conflict') {
-    return <p className="placeholder">Document states conflicting values</p>;
+    return <p className="placeholder">The report gives conflicting values</p>;
   }
 
   const value = result.value;
@@ -51,7 +51,7 @@ export function FieldControl({ def, result }: Props) {
             aria-label={def.label}
             value={asText(value)}
           />
-          <span className="iso" title="ISO 8601 date, year-month-day">
+          <span className="iso" title="Year-month-day">
             {asText(value)}
           </span>
         </div>
@@ -82,7 +82,7 @@ export function FieldControl({ def, result }: Props) {
     case 'string_list': {
       const items = asList(value);
       return items.length === 0 ? (
-        <p className="placeholder">None (the document says there are none)</p>
+        <p className="placeholder">None reported</p>
       ) : (
         <ul className="tags" aria-label={def.label}>
           {items.map((item) => (

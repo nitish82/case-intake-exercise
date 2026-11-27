@@ -1,3 +1,4 @@
+import { flagText } from '../lib/flags';
 import type { CaseResult, DocumentSummary } from '../types';
 
 interface Progress {
@@ -44,7 +45,7 @@ export function TopBar(props: Props) {
               <option key={d.id} value={d.id}>
                 {d.id} · {d.title || 'Untitled'} · {caseWord(d.caseCount)}
                 {p.reviewed > 0 ? ` · ${p.reviewed}/${p.total} reviewed` : ''}
-                {d.added ? ' · added' : ''}
+                {d.added ? ' · added by you' : ''}
               </option>
             );
           })}
@@ -62,11 +63,14 @@ export function TopBar(props: Props) {
 
       {current && current.flags.length > 0 && (
         <ul className="flags" aria-label="Document flags">
-          {current.flags.map((flag) => (
-            <li key={flag} className="flag">
-              {flag}
-            </li>
-          ))}
+          {current.flags.map((flag) => {
+            const { label, detail } = flagText(flag);
+            return (
+              <li key={flag} className="flag" title={detail}>
+                {label}
+              </li>
+            );
+          })}
         </ul>
       )}
 
@@ -79,7 +83,7 @@ export function TopBar(props: Props) {
             title={duplicate.reason}
             onClick={() => props.onCompare(id)}
           >
-            <span aria-hidden="true">⧉</span> Same case as {id} · Compare
+            <span aria-hidden="true">⧉</span> Possible duplicate of {id} · Compare
           </button>
         ))}
 

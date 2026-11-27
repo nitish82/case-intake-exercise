@@ -158,7 +158,7 @@ export function App({ readOnly = READ_ONLY }: { readOnly?: boolean } = {}) {
           // Someone else decided this field first. Show their decision, not ours.
           await refreshReviews(detailData.id);
         }
-        setReviewError({ fieldId, message: error instanceof Error ? error.message : 'The review could not be saved' });
+        setReviewError({ fieldId, message: error instanceof Error ? error.message : "Your change couldn't be saved. Please try again." });
         return false;
       } finally {
         setBusy(false);
@@ -285,7 +285,7 @@ export function App({ readOnly = READ_ONLY }: { readOnly?: boolean } = {}) {
 
       {readOnly && (
         <p className="demo-banner" role="note">
-          Read-only demo of the submitted results. To review fields or add a document, run the app locally as the README describes.
+          Read-only demo: you can browse every report and its extracted fields, but reviewing and adding reports are turned off.
         </p>
       )}
 

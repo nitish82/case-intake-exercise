@@ -80,15 +80,14 @@ public final class ResultAssembler {
 
     private ObjectNode assembleField(Catalog.FieldDef field, JsonNode answer, QuoteLocator locator) {
         if (answer.isMissingNode() || !answer.isObject()) {
-            return unknown("no value for this field in the model answer (a field added to the catalog after the "
-                    + "model was called has no recording)");
+            return unknown("No value was found for this field. It may have been added after this report was processed.");
         }
         String status = answer.path("status").asText("");
         return switch (status) {
             case STATUS_EXTRACTED -> extracted(field, answer, locator);
             case STATUS_CONFLICT -> conflict(answer);
             case STATUS_UNKNOWN -> unknown(answer.path("note").asText(null));
-            default -> unknown("the model returned an invalid status '" + status + "'");
+            default -> unknown("This value could not be used because the result was incomplete.");
         };
     }
 
@@ -96,7 +95,7 @@ public final class ResultAssembler {
         JsonNode value = answer.get("value");
         Optional<String> problem = ValueValidator.problem(field, value);
         if (problem.isPresent()) {
-            return unknown("model value " + value + " rejected: " + problem.get());
+            return unknown("The extracted value " + value + " was not used: " + problem.get() + ".");
         }
         ArrayNode provenance = MAPPER.createArrayNode();
         List<String> missing = new ArrayList<>();
@@ -121,7 +120,7 @@ public final class ResultAssembler {
             }
         }
         if (provenance.isEmpty()) {
-            return unknown("no quote for value " + value + " was found in the document");
+            return unknown("The extracted value " + value + " was not used because its supporting quote could not be found in the report.");
         }
         ObjectNode result = MAPPER.createObjectNode();
         result.put("status", STATUS_EXTRACTED);
@@ -129,17 +128,17 @@ public final class ResultAssembler {
         String note = answer.path("note").asText("");
         String confidence = answer.path("confidence").asText("");
         if (!catalog.confidenceLevels().contains(confidence)) {
-            note = join(note, "model gave no valid confidence; set to low");
+            note = join(note, "No confidence was given, so it was set to low.");
             confidence = CONFIDENCE_LOW;
         }
         if (adjusted) {
             confidence = oneStepLower(confidence);
-            note = join(note, "the quote was not an exact copy; it was matched to the document's own wording and confidence was lowered one step");
+            note = join(note, "The quote did not match the report word for word. It was matched to the report's own wording and the confidence was lowered one step.");
         }
         result.put("confidence", confidence);
         result.set("provenance", provenance);
         if (!missing.isEmpty()) {
-            note = join(note, "some quotes were not found in the document and were dropped");
+            note = join(note, "Some quotes could not be found in the report and were left out.");
         }
         if (!note.isBlank()) {
             result.put("note", note);
@@ -157,7 +156,7 @@ public final class ResultAssembler {
         ObjectNode result = MAPPER.createObjectNode();
         result.put("status", STATUS_CONFLICT);
         String note = answer.path("note").asText("");
-        result.put("note", note.isBlank() ? "the model reported a conflict without listing the candidates" : note);
+        result.put("note", note.isBlank() ? "The report gives conflicting values." : note);
         return result;
     }
 

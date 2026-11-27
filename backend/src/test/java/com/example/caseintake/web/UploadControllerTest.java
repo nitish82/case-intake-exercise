@@ -178,7 +178,7 @@ class UploadControllerTest {
                 .andExpect(result -> assertThat(result.getResolvedException()).hasMessageContaining("already exists"));
         mvc.perform(add().param("text", "a 67-year-old man").param("id", "../escape"))
                 .andExpect(status().isBadRequest())
-                .andExpect(result -> assertThat(result.getResolvedException()).hasMessageContaining("letters, digits"));
+                .andExpect(result -> assertThat(result.getResolvedException()).hasMessageContaining("letters, numbers"));
         mvc.perform(add().file(file("report.docx", new byte[] {1, 2})))
                 .andExpect(status().isBadRequest())
                 .andExpect(result -> assertThat(result.getResolvedException()).hasMessageContaining(".txt and .pdf"));
@@ -192,7 +192,7 @@ class UploadControllerTest {
         keySet = false;
         mvc.perform(add().param("text", "a 67-year-old man").param("id", "K01"))
                 .andExpect(status().isServiceUnavailable())
-                .andExpect(result -> assertThat(result.getResolvedException()).hasMessageContaining("ANTHROPIC_API_KEY"));
+                .andExpect(result -> assertThat(result.getResolvedException()).hasMessageContaining("connect the AI service"));
         assertThat(RUN.resolve("uploads/documents/K01.txt")).doesNotExist();
     }
 
@@ -200,7 +200,7 @@ class UploadControllerTest {
     void aModelFailureLeavesNoHalfAddedDocument() throws Exception {
         mvc.perform(add().param("text", "please FAIL on this one").param("id", "F01"))
                 .andExpect(status().isBadGateway())
-                .andExpect(result -> assertThat(result.getResolvedException()).hasMessageContaining("Overloaded"));
+                .andExpect(result -> assertThat(result.getResolvedException()).hasMessageContaining("couldn't be processed"));
         assertThat(RUN.resolve("uploads/documents/F01.txt")).doesNotExist();
         mvc.perform(get("/api/documents/F01")).andExpect(status().isNotFound());
         // The same id can be used again once the problem is gone.

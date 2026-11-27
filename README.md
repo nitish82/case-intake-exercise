@@ -171,7 +171,7 @@ Select a field to see its quote highlighted. Click a highlighted quote to select
 An edited value has a filled "Edited" badge and shows what the model said. Progress is shown per document and per case.
 Several reviewers can use one server: saves do not overwrite each other, a clash on the same field is reported, and idle
 screens pick up other reviewers' decisions every few seconds.
-If a document has a duplicate, a "Same case as ..." button opens the two documents side by side with the fields that
+If a document has a duplicate, a "Possible duplicate of ..." button opens the two documents side by side with the fields that
 match and the fields that differ.
 
 ## Layout

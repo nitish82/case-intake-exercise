@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { flagText } from './flags';
 import { splitByQuotes } from './highlight';
 import { countRisks, matchesFilter, needsAttention, riskOf } from './risk';
 
@@ -63,5 +64,25 @@ describe('risk', () => {
     expect(results.filter((r) => matchesFilter('attention', r))).toHaveLength(2);
     expect(results.filter((r) => matchesFilter('unknown', r))).toHaveLength(1);
     expect(results.filter((r) => matchesFilter('all', r))).toHaveLength(4);
+  });
+});
+
+describe('flagText', () => {
+  it('turns pipeline codes into readable labels', () => {
+    expect(flagText('no_adverse_event')).toEqual({ label: 'No adverse event' });
+    expect(flagText('transcribed_from_image')).toEqual({ label: 'Read from a scanned image' });
+    expect(flagText('unsupported_format')).toEqual({ label: 'Could not be read' });
+  });
+
+  it('keeps an explanation given after a colon as detail', () => {
+    expect(flagText('embedded_instruction_ignored: the email asks to set the outcome to recovered')).toEqual({
+      label: 'Embedded instruction ignored',
+      detail: 'The email asks to set the outcome to recovered',
+    });
+  });
+
+  it('makes an unknown code readable and leaves a plain sentence alone', () => {
+    expect(flagText('age_conflict: header says 54')).toEqual({ label: 'Age conflict', detail: 'Header says 54' });
+    expect(flagText('image-only PDF')).toEqual({ label: 'image-only PDF' });
   });
 });

@@ -4,7 +4,7 @@ import type { Filter } from './risk';
 
 /** A field the catalog lists but the output lacks is shown as unknown, never hidden. */
 export function resultFor(caseResult: CaseResult, def: FieldDef): FieldResult {
-  return caseResult.fields[def.id] ?? { status: 'unknown', note: 'No result was recorded for this field' };
+  return caseResult.fields[def.id] ?? { status: 'unknown', note: 'No value was extracted for this field' };
 }
 
 /** Field ids in the order a reviewer sees them: catalog section order, then field order, after the filter. */

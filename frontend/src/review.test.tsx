@@ -52,7 +52,7 @@ describe('review actions', () => {
     await waitFor(() => expect(within(row).getByText('Edited')).toBeInTheDocument());
     expect(sent[0]?.body).toMatchObject({ action: 'edit', value: 'erythema' });
     expect(within(row).getByLabelText('A text field')).toHaveValue('erythema');
-    expect(within(row).getByText(/Model said:/)).toHaveTextContent('rash');
+    expect(within(row).getByText(/Originally extracted:/)).toHaveTextContent('rash');
     expect(row).toHaveAttribute('data-review', 'edit');
   });
 
@@ -174,20 +174,20 @@ describe('duplicates', () => {
   it('shows a banner on a document that has a duplicate, and none on one that has not', async () => {
     const user = userEvent.setup();
     render(<App />);
-    expect(await screen.findByRole('button', { name: /Same case as X4/ })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Possible duplicate of X4/ })).toBeInTheDocument();
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Document' }), 'X2');
-    await screen.findByText('No case in this document');
-    expect(screen.queryByRole('button', { name: /Same case as/ })).not.toBeInTheDocument();
+    await screen.findByText('No reportable case found');
+    expect(screen.queryByRole('button', { name: /Possible duplicate of/ })).not.toBeInTheDocument();
   });
 
   it('compares the two documents: matching and differing fields, and both texts', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(await screen.findByRole('button', { name: /Same case as X4/ }));
+    await user.click(await screen.findByRole('button', { name: /Possible duplicate of X4/ }));
 
-    const dialog = await screen.findByRole('dialog', { name: 'Compare duplicate documents' });
-    expect(within(dialog).getByText('X1 and X4 describe the same case')).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog', { name: 'Compare possible duplicates' });
+    expect(within(dialog).getByText('X1 and X4 may describe the same case')).toBeInTheDocument();
     expect(within(dialog).getByText('Same patient and the same rash.')).toBeInTheDocument();
 
     // Same value (ignoring case) matches; a different option differs; a value only one side has is reported.
@@ -201,13 +201,13 @@ describe('duplicates', () => {
 
     expect(within(dialog).getByRole('region', { name: 'Text of X1' })).toHaveTextContent('The patient had a rash');
     expect(within(dialog).getByRole('region', { name: 'Text of X4' })).toHaveTextContent('Second report');
-    expect(within(dialog).getByText(/Compared on the first case/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Only the first case of each report is compared/)).toBeInTheDocument();
   });
 
   it('closes with Escape', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(await screen.findByRole('button', { name: /Same case as X4/ }));
+    await user.click(await screen.findByRole('button', { name: /Possible duplicate of X4/ }));
     await screen.findByRole('dialog');
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -217,7 +217,7 @@ describe('duplicates', () => {
     mockApi({ '/api/duplicates': () => new Response('boom', { status: 500 }) });
     render(<App />);
     expect(await screen.findByText('A text field')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Same case as/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Possible duplicate of/ })).not.toBeInTheDocument();
   });
 });
 
@@ -227,9 +227,9 @@ describe('documents that could not be read', () => {
     render(<App />);
     await screen.findByText('A text field');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Document' }), 'X3');
-    expect(await screen.findByText('This document could not be read')).toBeInTheDocument();
-    expect(screen.queryByText('No case in this document')).not.toBeInTheDocument();
-    expect(screen.getByText(/this document has no text layer/)).toBeInTheDocument();
+    expect(await screen.findByText("This report couldn't be read")).toBeInTheDocument();
+    expect(screen.queryByText('No reportable case found')).not.toBeInTheDocument();
+    expect(screen.getByText(/No text is available for this report/)).toBeInTheDocument();
   });
 });
 
@@ -242,7 +242,7 @@ describe('documents read from an image', () => {
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Document' }), 'X5');
     const note = await screen.findByRole('note');
-    expect(note).toHaveTextContent('Transcribed from an image by a model');
+    expect(note).toHaveTextContent('Read from a scanned image');
     expect(within(note).getByRole('link', { name: 'original PDF' })).toHaveAttribute(
       'href',
       '/api/documents/X5/original',

@@ -101,8 +101,8 @@ export function FieldRow(props: Props) {
 
       {review?.action === 'edit' && !editing && (
         <p className="was">
-          Model said:{' '}
-          {result.status === 'extracted' ? formatValue(def, result.value) : <em>no value ({result.status})</em>}
+          Originally extracted:{' '}
+          {result.status === 'extracted' ? formatValue(def, result.value) : <em>no value</em>}
         </p>
       )}
 

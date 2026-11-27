@@ -57,7 +57,7 @@ public class UploadController {
             byte[] attempt = (given == null ? "" : given).getBytes(StandardCharsets.UTF_8);
             // Compared in constant time, so the answer time does not reveal how much of a guess was right.
             if (!MessageDigest.isEqual(password, attempt)) {
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "The password for adding documents is not right.");
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "That password is incorrect.");
             }
         }
         return uploads.add(id,

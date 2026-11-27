@@ -247,12 +247,12 @@ a false duplicate is worse than a missed one. The answer is checked (known ids o
 Result: one group, S01 (a pharmacist's email) and S02 (a hospital letter), both about patient E.W. on digoxin. D01 and S04 are both a 54-year-old woman with an amoxicillin rash,
 and the model correctly did not group them (different initials, dates and countries). Gemini and Haiku gave the same answer. The call is recorded as `fixtures/duplicates.json` and replays.
 I chose the model over a similarity score because a score would have to name fields to weigh identity fields over incidental ones, which the catalog rule forbids.
-The cost: this is one model judgement on twelve documents, I have no reference answer, and one decoy is a thin test. The UI shows a "Same case as ..." button and a comparison view:
+The cost: this is one model judgement on twelve documents, I have no reference answer, and one decoy is a thin test. The UI shows a "Possible duplicate of ..." button and a comparison view:
 a table of every catalog field (match, differ, only in one document, unknown in both) above the two source texts. It compares the first case of each document and says so.
 
 **Review actions (10 points).** Accept, reject, edit and undo per field through `PATCH /api/documents/{id}/cases/{caseIndex}/fields/{fieldId}`.
 An edit is validated against the catalog by the same validator the pipeline uses, so a value the catalog would refuse is refused with the reason, which is shown on the field. Decisions are stored in
-`reviews/<ID>.json`, not in `out/`, so reviewing never alters pipeline output and `replay.sh` stays reproducible. Edited values have a filled badge, a dashed edge and "Model said: ...".
+`reviews/<ID>.json`, not in `out/`, so reviewing never alters pipeline output and `replay.sh` stays reproducible. Edited values have a filled badge, a dashed edge and "Originally extracted: ...".
 Progress is shown per case and per document. Limits: there is no login or reviewer identity (a decision records only a timestamp), and a rejected value is only marked, not removed.
 
 **Two reviewers at once.** One server can be used by several reviewers. Every save is a read, change and write under one lock, so reviewers working on different fields never undo each other

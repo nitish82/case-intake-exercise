@@ -29,12 +29,12 @@ export function DocumentPane({ title, originalUrl, text, spans, activeKey, onSel
     <section className="doc-pane" aria-label="Source document">
       <header className="pane-head">
         <h2 className="pane-title">{title}</h2>
-        <span className="pane-meta">Source text</span>
+        <span className="pane-meta">Report</span>
       </header>
       {originalUrl && (
         <p className="transcribed-note" role="note">
-          <strong>Transcribed from an image by a model.</strong> The quotes below point into this transcription, which can contain
-          misreadings. Check it against the{' '}
+          <strong>Read from a scanned image.</strong> This text was transcribed automatically and may contain errors. Check
+          important values against the{' '}
           <a href={originalUrl} target="_blank" rel="noreferrer">
             original PDF
           </a>
@@ -43,7 +43,7 @@ export function DocumentPane({ title, originalUrl, text, spans, activeKey, onSel
       )}
       <div className="doc-scroll" ref={bodyRef}>
         <div className="doc-text" tabIndex={0}>
-          {text.trim() === '' && <p className="placeholder">No text to show: this document has no text layer.</p>}
+          {text.trim() === '' && <p className="placeholder">No text is available for this report.</p>}
           {segments.map((segment, i) =>
             segment.keys.length === 0 ? (
               <span key={i}>{segment.text}</span>

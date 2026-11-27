@@ -166,7 +166,7 @@ class ExtractorTest {
 
         assertThat(field.path("status").asText()).isEqualTo("extracted");
         assertThat(field.path("confidence").asText()).as("one step below what the model claimed").isEqualTo("medium");
-        assertThat(field.path("note").asText()).contains("not an exact copy");
+        assertThat(field.path("note").asText()).contains("word for word");
         JsonNode p = field.path("provenance").path(0);
         String atPosition = d01.substring(p.path("start").asInt(), p.path("end").asInt());
         assertThat(p.path("quote").asText()).as("the document's own wording").isEqualTo(atPosition);
@@ -181,7 +181,7 @@ class ExtractorTest {
         JsonNode field = field(new Extractor(catalog, new StubLlm(answer)).extract("D01", d01), "seriousness_criteria");
 
         assertThat(field.path("status").asText()).isEqualTo("unknown");
-        assertThat(field.path("note").asText()).contains("no quote");
+        assertThat(field.path("note").asText()).contains("supporting quote could not be found");
     }
 
     @Test
