@@ -42,7 +42,7 @@ export function NoCaseState({ flags }: { flags: string[] }) {
           {flags.map((f) => {
             const { label, detail } = flagText(f);
             return (
-              <li key={f} className="flag" title={detail}>
+              <li key={f} className="flag" title={detail ?? label}>
                 {label}
               </li>
             );

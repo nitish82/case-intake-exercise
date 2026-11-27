@@ -66,7 +66,7 @@ export function TopBar(props: Props) {
           {current.flags.map((flag) => {
             const { label, detail } = flagText(flag);
             return (
-              <li key={flag} className="flag" title={detail}>
+              <li key={flag} className="flag" title={detail ?? label}>
                 {label}
               </li>
             );

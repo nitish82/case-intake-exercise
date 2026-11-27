@@ -161,6 +161,17 @@ describe('keyboard', () => {
     expect(screen.getByText('A date field').closest('li')).toHaveAttribute('aria-current', 'true');
   });
 
+  it('still accepts with A after clicking on the value box of a field', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByText('A text field');
+    // Clicking the shown value focuses its read-only box; that must not swallow the shortcut.
+    await user.click(screen.getByLabelText('A text field'));
+    await user.keyboard('a');
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ url: '/api/documents/X1/cases/0/fields/f_text', body: { action: 'accept' } });
+  });
+
   it('does nothing when no field is selected and A is pressed', async () => {
     const user = userEvent.setup();
     render(<App />);

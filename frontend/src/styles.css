@@ -152,6 +152,11 @@ body {
 }
 
 .flag {
+  /* A flag can be a whole sentence from the model: keep it to one line and show it all on hover. */
+  max-width: 42ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 2px var(--space-2);
   border: 1px solid var(--border-strong);
   border-radius: 999px;

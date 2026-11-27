@@ -24,7 +24,11 @@ const REVIEW_POLL_MS = 8000;
 /** Keys that are typed into a control, where a shortcut letter must not be taken as a command. */
 function isTypingTarget(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
-  return !!el && (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  if (!el) return false;
+  // A read-only value box (a field shown, not being edited) takes focus when clicked, but nothing can be typed into it,
+  // so the shortcuts must keep working there.
+  if ((el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && (el as HTMLInputElement).readOnly) return false;
+  return el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.isContentEditable;
 }
 
 export function App({ readOnly = READ_ONLY }: { readOnly?: boolean } = {}) {
