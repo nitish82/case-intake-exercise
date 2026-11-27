@@ -151,7 +151,7 @@ Treat "high" as "the model thinks it is stated", not as proof.
   Keying by id lets replay re-validate the old answer against the new catalog, which is what the brief asks for.
 - **One request per document.** D08 is about 12,700 characters, well within the model's window, and one call keeps all
   of a patient's facts together. I did not chunk; the cost is that a very long document would need a design change.
-- **Rate limits.** A pacing client keeps a gap between calls, and the provider clients (Gemini and Claude, sharing one base class) retry 429 and 5xx with exponential backoff and `Retry-After`.
+- **Rate limits.** A pacing client keeps a gap between calls, and the Claude client (on a small base class that holds the retrying) retries 429, 529 and other 5xx answers with exponential backoff and `Retry-After`.
   A local fake server tests the retry, so no network is needed.
 - **Prompt injection.** The document is fenced in `<document>` tags, the system prompt says anything inside it is data, and the model's answer is
   treated as untrusted input: it is parsed, validated against the catalog and its quotes are checked against the text.
@@ -239,7 +239,7 @@ the spaces between columns on two lines. All 16 extracted fields are right again
 (a 60-year-old man, F.A.C., on enalapril 10 mg with angioedema on 28 June 2026, recovered, hospitalised, reported by a physician in Portugal, taking metformin).
 Limits: it is one clean typed page, so this shows the mechanism works and says little about handwriting or poor scans; a misread would flow straight into the extraction, which is why the original is one click away;
 The first attempt, with Gemini, failed with HTTP 429: the free tier allows 20 requests a day per model and 2.5-flash was used up. My client had retried that six times and hidden the reason,
-so I fixed it: a per-day limit is no longer retried, and the provider's explanation is kept in the error.
+so I made it stop at once on a per-day limit and keep the provider's explanation in the error. The per-day check went with the Gemini code; the explanation in errors stays.
 
 **Duplicates (5 points).** After all documents are extracted, the pipeline asks the model once which documents describe the same case. The input is each
 document's extracted values under their catalog labels, and the instructions say that a shared drug and reaction alone do not make a duplicate and that
@@ -266,7 +266,7 @@ Limits: updates arrive by polling, not push, so there can be up to eight seconds
 `A` accepts and `R` rejects, each moving on to the next field; `E` edits. Shortcuts are ignored while typing in a control, and the hints are shown under the field list.
 Not done: undo by keyboard, and shortcuts for the case switcher or the filters.
 
-**How these were tested.** Backend: 105 offline tests, including the review endpoint with refusals and conflicts, a check that `out/` is never modified, concurrent saves, duplicate checking, quote repair, the transcriber (attachment sent, file written, fixture records no bytes), the Claude client against a fake API, and replay of the stretch documents.
+**How these were tested.** Backend: 97 offline tests, including the review endpoint with refusals and conflicts, a check that `out/` is never modified, concurrent saves, duplicate checking, quote repair, the transcriber (attachment sent, file written, fixture records no bytes), the Claude client against a fake API, and replay of the stretch documents.
 Frontend: 42 offline tests, including a conflict, a refused save that is not a conflict, and picking up another reviewer's decision. I also ran the flow in a browser against the real backend: keyboard accept and reject, an out-of-range edit refused by the server with its message, a valid edit,
 the S01 and S02 comparison, and the transcribed S03 with its warning and PDF link.
 
@@ -278,9 +278,10 @@ the S01 and S02 comparison, and the transcribed S03 with its warning and PDF lin
   legible badges), and keyboard use works: Tab moves from one field to the next and Enter or Space selects a field and highlights its quote.
   Other browsers were not checked: the Chrome connection available to me could not reach local servers.
 - **Two reviewers:** handled within one server (section 5), by polling and conflict detection, with no reviewer identity and no push updates.
-- **Two providers.** Claude (the default) and Gemini both sit behind `LlmClient`, and switching is the `--provider` option. Claude Haiku produced every committed recording,
-  so Gemini's path is now proven only by its earlier run and its offline tests. Claude has no JSON mode here, so the JSON answer relies on the prompt, the fence stripping
-  and the one parse retry; across the full run every answer parsed first time.
+- **One provider in the code.** Gemini was used to build and tune the pipeline and was removed from the code after the switch; its client and its complete run
+  are in the git history (up to commit `c4b57d9`). `LlmClient` and `--provider` remain, so another provider is one subclass of `HttpLlmClient` and one case in `PipelineCli`.
+  The brief asks that switching provider be a configuration change: today that first needs that class. Claude has no JSON mode here, so the JSON answer relies on
+  the prompt, the fence stripping and the one parse retry; across the full run every answer parsed first time.
 - **Score is not independent evidence.** See section 1: I saw the answers while tuning, and one run is one sample.
 - **Confidence is still mostly high** (78% of values with Haiku); see the calibration note in section 2. The only calibration signal I added is that a repaired quote lowers confidence one step.
 - **S03 is read by a model, from one clean page.** Handwriting and poor scans are untested, and a misreading would carry into the extraction; the UI warns and links the original.
@@ -306,3 +307,4 @@ Before switching, I ran the whole set again on Claude Haiku 5.5 and compared it 
 Of 188 field values, 172 were identical. Of the 16 that differ, I read 9 as the same meaning in different words, 4 as judgement calls, 1 as better from Haiku
 (D04's infant onset, which Gemini turned into a confident date) and 2 as better from Gemini (S01's seriousness and S04's onset, which Haiku left unknown).
 On what can be measured the two are equal. I switched because Claude ran every request first time, while Gemini's free tier was not dependable on the day.
+After the switch I removed the Gemini code; the run compared here stays in the git history.

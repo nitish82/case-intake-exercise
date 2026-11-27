@@ -44,17 +44,13 @@ says why.
 
 ## Run the pipeline with a key
 
-Two providers sit behind the `LlmClient` interface, chosen with `--provider claude|gemini`:
-
-| Provider | Default model | Key (environment variable) |
-|---|---|---|
-| **`claude`** (the default) | `claude-haiku-5-5` | `ANTHROPIC_API_KEY` |
-| `gemini` | `gemini-2.5-flash` | `GEMINI_API_KEY` |
-
-The key is never read from a file or an option, and it is never written to `fixtures/`.
+Provider: **Anthropic Claude**, model **`claude-haiku-5-5`** by default (`--model` picks another Claude model). The key comes from the
+`ANTHROPIC_API_KEY` environment variable. It is never read from a file or an option, and it is never written to `fixtures/`.
+The model sits behind the `LlmClient` interface; `--provider claude` is the only provider in the code.
 
 **What the committed `out/` and `fixtures/` came from.** Every output and recording comes from **Claude Haiku 5.5** (`claude-haiku-5-5`), including the reading of
-the scanned S03 and the duplicate check. The pipeline was first built with Gemini, and a complete Gemini run scored the same; `NOTES.md` compares the two.
+the scanned S03 and the duplicate check. The pipeline was first built with Gemini, and a complete Gemini run scored the same; `NOTES.md` compares the two. The Gemini code was
+removed afterwards and remains in the git history.
 Replay does not depend on the provider: it only reads `fixtures/`.
 
 ```bash
@@ -64,9 +60,6 @@ java -jar backend/target/caseintake.jar pipeline run                 # all docum
 java -jar backend/target/caseintake.jar pipeline run --only D01,D02  # some documents
 java -jar backend/target/caseintake.jar pipeline duplicates          # only the duplicate check, over out/
 java -jar backend/target/caseintake.jar pipeline transcribe          # read image-only PDFs with a vision model
-
-# the same with Gemini instead (needs GEMINI_API_KEY)
-java -jar backend/target/caseintake.jar pipeline run --provider gemini --model gemini-3.5-flash
 ```
 
 `pipeline run` reads `documents/` and `documents/stretch/`, then asks the model which documents describe the same case
@@ -79,12 +72,11 @@ adds the flag `transcribed_from_image` to its output. The UI shows a warning wit
 A PDF with no text file and no transcription is written as `unsupported_format` with no cases, and no model is called for it.
 An existing transcription is not redone: delete the file to transcribe again. A text file that came with a document is never replaced by a transcription.
 
-Options: `--catalog FILE --documents DIR --out DIR --fixtures DIR --only IDS --provider claude|gemini --model NAME --min-interval-ms N`.
+Options: `--catalog FILE --documents DIR --out DIR --fixtures DIR --only IDS --provider claude --model NAME --min-interval-ms N`.
 Every request and response is recorded in `fixtures/<ID>.json`, and `out/` is rewritten.
 
-Providers limit requests per minute, and free tiers per day. The client waits between calls (1 second for Claude, 6 seconds for Gemini by default)
-and retries 429 and 5xx answers (Claude's 529 overload included) with exponential backoff, honouring `Retry-After`. A per-day limit is not retried (waiting would not help): the run stops and
-the error says which quota was used up. In that case wait for the reset or pass `--model` with another model your key can use.
+The API limits requests per minute. The client waits between calls (1 second by default) and retries 429 and 5xx answers (Claude's 529 overload
+included) with exponential backoff, honouring `Retry-After`. When it gives up, the error includes the provider's own explanation.
 
 To add another provider, extend `HttpLlmClient` (it brings the retrying and the error reporting; a provider only builds its request and reads its answer)
 and add a case in `PipelineCli`.
@@ -92,7 +84,7 @@ and add a case in `PipelineCli`.
 ## Tests and checks
 
 ```bash
-cd backend && ./mvnw test           # 105 tests, offline
+cd backend && ./mvnw test           # 97 tests, offline
 cd frontend && npm test             # 42 tests, offline
 cd frontend && npx tsc --noEmit     # type check
 python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents

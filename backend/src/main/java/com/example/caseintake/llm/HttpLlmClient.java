@@ -10,9 +10,9 @@ import java.time.Duration;
 import java.util.Optional;
 
 /**
- * What every provider reached over HTTP shares: sending the request, retrying rate limits and overload with exponential
- * backoff (honouring Retry-After), giving up at once on limits that waiting will not clear, and reporting the provider's
- * own explanation when it fails. A provider only says how to build its request, read its answer and recognise a daily limit.
+ * What a provider reached over HTTP needs besides its own request format: sending the request, retrying rate limits and
+ * overload with exponential backoff (honouring Retry-After), and reporting the provider's own explanation when it fails.
+ * A provider only says how to build its request and read its answer, so adding one is a small class.
  */
 abstract class HttpLlmClient implements LlmClient {
 
@@ -43,11 +43,6 @@ abstract class HttpLlmClient implements LlmClient {
     /** Provider and model written as provider/model. */
     protected abstract String modelLabel();
 
-    /** A limit that will not pass for hours (for example a per-day quota), so retrying only wastes time. */
-    protected boolean isDailyLimit(int status, String responseBody) {
-        return false;
-    }
-
     @Override
     public final LlmResponse complete(LlmRequest request) {
         HttpRequest httpRequest = buildRequest(request);
@@ -57,7 +52,7 @@ abstract class HttpLlmClient implements LlmClient {
             if (status == HTTP_OK) {
                 return new LlmResponse(extractText(response.body()), modelLabel());
             }
-            boolean retryable = (status == HTTP_TOO_MANY_REQUESTS && !isDailyLimit(status, response.body())) || status >= 500;
+            boolean retryable = status == HTTP_TOO_MANY_REQUESTS || status >= 500;
             if (!retryable || attempt >= maxAttempts) {
                 String detail = providerMessage(response.body());
                 throw new LlmException(providerName + " returned HTTP " + status + " after " + attempt + " attempt(s)"
@@ -78,7 +73,7 @@ abstract class HttpLlmClient implements LlmClient {
         }
     }
 
-    /** The provider's own explanation (error.message), shortened, so a failure says why. Both providers use this shape. */
+    /** The provider's own explanation (error.message), shortened, so a failure says why. */
     private static String providerMessage(String responseBody) {
         try {
             String message = MAPPER.readTree(responseBody).path("error").path("message").asText("");

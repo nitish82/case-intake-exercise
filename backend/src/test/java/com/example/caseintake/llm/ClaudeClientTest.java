@@ -170,11 +170,11 @@ class ClaudeClientTest {
     }
 
     @Test
-    void theCommandLineRefusesAnUnknownProviderAndNamesTheSupportedOnes() {
+    void theCommandLineRefusesAnUnknownProviderAndNamesTheSupportedOne() {
         assertThatThrownBy(() -> PipelineCli.execute(new String[] {
-                "run", "--catalog", "../catalog/field_catalog.json", "--provider", "other"}))
+                "run", "--catalog", "../catalog/field_catalog.json", "--provider", "gemini"}))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("claude")
-                .hasMessageContaining("gemini");
+                .hasMessageContaining("Unknown provider 'gemini'")
+                .hasMessageContaining("claude");
     }
 }
