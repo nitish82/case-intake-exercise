@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 (cd backend && ./mvnw -B -q package -DskipTests)
+touch backend/target/build.stamp
 (cd frontend && npm install --no-audit --no-fund --silent)
 
 java -jar backend/target/caseintake.jar &
