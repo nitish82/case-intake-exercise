@@ -1,11 +1,11 @@
 {
   "document_id" : "D05",
   "catalog_version" : "1.0",
-  "model" : "gemini/gemini-2.5-flash",
-  "flags" : [ ],
+  "model" : "claude/claude-haiku-5-5",
+  "flags" : [ "age_conflict: header states 54, clinical narrative states 45" ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Patient D.L.",
+    "label" : "DL, clozapine-associated agranulocytosis",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
@@ -15,11 +15,12 @@
           "quote" : "Initials: D.L.",
           "start" : 266,
           "end" : 280
-        } ]
+        } ],
+        "note" : "Dots removed to match the required pattern."
       },
       "patient_age_years" : {
         "status" : "conflict",
-        "note" : "candidate values seen: 54, 45"
+        "note" : "Candidate values: 54 (PATIENT DETAILS 'Age: 54'); 45 (CLINICAL NARRATIVE '45-year-old gentleman')."
       },
       "patient_sex" : {
         "status" : "extracted",
@@ -39,34 +40,27 @@
           "quote" : "Clozapine 100 mg tablets.",
           "start" : 362,
           "end" : 387
-        }, {
-          "quote" : "Clozapine was ceased immediately.",
-          "start" : 1301,
-          "end" : 1334
-        }, {
-          "quote" : "causally related to clozapine",
-          "start" : 1847,
-          "end" : 1876
         } ]
       },
       "suspect_drug_dose_value" : {
         "status" : "extracted",
         "value" : 300,
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "Current dose 300 mg",
+          "quote" : "Current dose 300 mg orally once daily at night",
           "start" : 388,
-          "end" : 407
-        } ]
+          "end" : 434
+        } ],
+        "note" : "Stated as the current dose at the time of the report; the document does not explicitly confirm it was the dose when the reaction started."
       },
       "suspect_drug_dose_unit" : {
         "status" : "extracted",
         "value" : "mg",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Current dose 300 mg",
+          "quote" : "Current dose 300 mg orally once daily at night",
           "start" : 388,
-          "end" : 407
+          "end" : 434
         } ]
       },
       "suspect_drug_route" : {
@@ -74,9 +68,9 @@
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "300 mg orally once daily",
-          "start" : 401,
-          "end" : 425
+          "quote" : "Current dose 300 mg orally once daily at night",
+          "start" : 388,
+          "end" : 434
         } ]
       },
       "suspect_drug_start_date" : {
@@ -94,34 +88,36 @@
         "value" : [ "agranulocytosis", "neutropenic fever" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Agranulocytosis with neutropenic fever",
+          "quote" : "Agranulocytosis with neutropenic fever, causally related to clozapine (certain).",
           "start" : 1807,
-          "end" : 1845
+          "end" : 1887
         } ]
       },
       "event_onset_date" : {
         "status" : "extracted",
         "value" : "2026-04-04",
-        "confidence" : "medium",
+        "confidence" : "low",
         "provenance" : [ {
           "quote" : "At the week 9 visit on 6 April 2026",
           "start" : 1046,
           "end" : 1081
         }, {
-          "quote" : "The patient reported a sore throat and fever of 38.6 degrees Celsius for two days.",
-          "start" : 1162,
-          "end" : 1244
-        } ]
+          "quote" : "for two days",
+          "start" : 1231,
+          "end" : 1243
+        } ],
+        "note" : "Computed by subtracting two days from 6 April 2026, the date of the visit where symptoms were reported; the document does not state an onset date."
       },
       "event_outcome" : {
         "status" : "extracted",
         "value" : "recovering",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "The patient remains an inpatient and is improving.",
           "start" : 1645,
           "end" : 1695
-        } ]
+        } ],
+        "note" : "Inferred from improving status; not stated as recovering in those words."
       },
       "seriousness_criteria" : {
         "status" : "extracted",
@@ -142,8 +138,8 @@
         "value" : "physician",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Reporting clinician: Dr Owen Faulkner, Consultant Psychiatrist",
-          "start" : 186,
+          "quote" : "Dr Owen Faulkner, Consultant Psychiatrist",
+          "start" : 207,
           "end" : 248
         } ]
       },
@@ -160,21 +156,22 @@
       "country" : {
         "status" : "extracted",
         "value" : "AU",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Brisbane, Queensland, Australia",
           "start" : 49,
           "end" : 80
-        } ]
+        } ],
+        "note" : "Country inferred from the reporting service's location; the reaction location is not stated separately."
       },
       "concomitant_drugs" : {
         "status" : "extracted",
         "value" : [ "sodium valproate", "lorazepam" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Sodium valproate 500 mg orally twice daily",
+          "quote" : "Sodium valproate 500 mg orally twice daily (since 2021).",
           "start" : 553,
-          "end" : 595
+          "end" : 609
         }, {
           "quote" : "Lorazepam 1 mg orally at night as required.",
           "start" : 610,

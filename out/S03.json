@@ -1,11 +1,11 @@
 {
   "document_id" : "S03",
   "catalog_version" : "1.0",
-  "model" : "gemini/gemini-3.5-flash",
+  "model" : "claude/claude-haiku-5-5",
   "flags" : [ "transcribed_from_image" ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "60-year-old male with angioedema from enalapril",
+    "label" : "Patient F.A.C., 60-year-old male, enalapril-associated angioedema",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
@@ -13,9 +13,10 @@
         "confidence" : "high",
         "provenance" : [ {
           "quote" : "Initials: F.A.C.",
-          "start" : 176,
-          "end" : 192
-        } ]
+          "start" : 174,
+          "end" : 190
+        } ],
+        "note" : "Periods removed to match the required pattern."
       },
       "patient_age_years" : {
         "status" : "extracted",
@@ -23,8 +24,8 @@
         "confidence" : "high",
         "provenance" : [ {
           "quote" : "Age: 60 years",
-          "start" : 203,
-          "end" : 216
+          "start" : 201,
+          "end" : 214
         } ]
       },
       "patient_sex" : {
@@ -33,8 +34,8 @@
         "confidence" : "high",
         "provenance" : [ {
           "quote" : "Sex: Male",
-          "start" : 225,
-          "end" : 234
+          "start" : 224,
+          "end" : 233
         } ]
       },
       "suspect_drug_name" : {
@@ -42,9 +43,9 @@
         "value" : "enalapril",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Enalapril",
-          "start" : 255,
-          "end" : 264
+          "quote" : "Enalapril 10 mg tablets, 1 tablet by mouth once daily",
+          "start" : 254,
+          "end" : 307
         } ]
       },
       "suspect_drug_dose_value" : {
@@ -52,9 +53,9 @@
         "value" : 10,
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "10 mg",
-          "start" : 265,
-          "end" : 270
+          "quote" : "Enalapril 10 mg tablets, 1 tablet by mouth once daily",
+          "start" : 254,
+          "end" : 307
         } ]
       },
       "suspect_drug_dose_unit" : {
@@ -62,9 +63,9 @@
         "value" : "mg",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "10 mg",
-          "start" : 265,
-          "end" : 270
+          "quote" : "Enalapril 10 mg tablets, 1 tablet by mouth once daily",
+          "start" : 254,
+          "end" : 307
         } ]
       },
       "suspect_drug_route" : {
@@ -72,9 +73,9 @@
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "by mouth",
-          "start" : 289,
-          "end" : 297
+          "quote" : "1 tablet by mouth once daily",
+          "start" : 279,
+          "end" : 307
         } ]
       },
       "suspect_drug_start_date" : {
@@ -83,17 +84,17 @@
         "confidence" : "high",
         "provenance" : [ {
           "quote" : "Started: 10 June 2026",
-          "start" : 311,
-          "end" : 332
+          "start" : 310,
+          "end" : 331
         } ]
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "angioedema", "swelling of the lips", "swelling of the tongue", "swelling of the face" ],
+        "value" : [ "angioedema" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "swelling of the lips, tongue and face (angioedema)",
-          "start" : 480,
+          "quote" : "swelling of the lips, tongue and face (angioedema),",
+          "start" : 479,
           "end" : 530
         } ]
       },
@@ -102,9 +103,9 @@
         "value" : "2026-06-28",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "28 June 2026",
-          "start" : 347,
-          "end" : 359
+          "quote" : "28 June 2026: swelling of the lips, tongue and face (angioedema),",
+          "start" : 465,
+          "end" : 530
         } ]
       },
       "event_outcome" : {
@@ -113,8 +114,8 @@
         "confidence" : "high",
         "provenance" : [ {
           "quote" : "OUTCOME:  Recovered",
-          "start" : 719,
-          "end" : 738
+          "start" : 718,
+          "end" : 737
         } ]
       },
       "seriousness_criteria" : {
@@ -122,20 +123,21 @@
         "value" : [ "hospitalization" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "SERIOUS:  Yes - hospitalisation",
-          "start" : 739,
-          "end" : 770
+          "quote" : "Yes - hospitalisation",
+          "start" : 748,
+          "end" : 769
         } ]
       },
       "reporter_type" : {
         "status" : "extracted",
         "value" : "physician",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Dr Rui Caldeira, Internal Medicine",
-          "start" : 783,
-          "end" : 817
-        } ]
+          "start" : 782,
+          "end" : 816
+        } ],
+        "note" : "Qualification inferred from the title 'Dr' and the department; no explicit statement of qualification."
       },
       "report_date" : {
         "status" : "extracted",
@@ -143,8 +145,8 @@
         "confidence" : "high",
         "provenance" : [ {
           "quote" : "Date of report: 2 July 2026",
-          "start" : 137,
-          "end" : 164
+          "start" : 135,
+          "end" : 162
         } ]
       },
       "country" : {
@@ -152,9 +154,9 @@
         "value" : "PT",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Portugal",
-          "start" : 128,
-          "end" : 136
+          "quote" : "Hospital de Santa Luzia, Lisboa, Portugal",
+          "start" : 93,
+          "end" : 134
         } ]
       },
       "concomitant_drugs" : {
@@ -162,9 +164,9 @@
         "value" : [ "metformin" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Metformin",
-          "start" : 406,
-          "end" : 415
+          "quote" : "Metformin 850 mg twice daily (oral), since 2020",
+          "start" : 405,
+          "end" : 452
         } ]
       }
     }

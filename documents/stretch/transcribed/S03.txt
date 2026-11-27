@@ -1,10 +1,10 @@
-SUSPECTED ADVERSE REACTION REPORT FORM        Form ADR-7 (handwritten copy)
+SUSPECTED ADVERSE REACTION REPORT FORM      Form ADR-7 (handwritten copy)
 
 Reporting centre: Hospital de Santa Luzia, Lisboa, Portugal
 Date of report: 2 July 2026
 
 PATIENT
-  Initials: F.A.C.           Age: 60 years         Sex: Male
+  Initials: F.A.C.           Age: 60 years          Sex: Male
 
 SUSPECT MEDICINE
   Enalapril 10 mg tablets, 1 tablet by mouth once daily

@@ -2,6 +2,6 @@
   "groups" : [ {
     "document_ids" : [ "S01", "S02" ],
     "confidence" : "high",
-    "reason" : "Both documents describe the same 81-year-old female patient E.W. in Germany experiencing digoxin toxicity with bradycardia, nausea, and dizziness."
+    "reason" : "Same patient (EW, 81-year-old female, Germany), suspect drug digoxin 0.25 mg, with matching start date 2026-01-05 and reaction onset 2026-02-13 with bradycardia and nausea/dizziness."
   } ]
 }

@@ -1,11 +1,11 @@
 {
   "document_id" : "D01",
   "catalog_version" : "1.0",
-  "model" : "gemini/gemini-2.5-flash",
+  "model" : "claude/claude-haiku-5-5",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Mrs M.K.",
+    "label" : "Mrs M.K., 54-year-old woman, amoxicillin rash and facial swelling",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
@@ -15,7 +15,8 @@
           "quote" : "Mrs M.K.",
           "start" : 276,
           "end" : 284
-        } ]
+        } ],
+        "note" : "Initials taken from the stated abbreviation 'M.K.'"
       },
       "patient_age_years" : {
         "status" : "extracted",
@@ -42,9 +43,9 @@
         "value" : "amoxicillin",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "amoxicillin",
-          "start" : 373,
-          "end" : 384
+          "quote" : "prescribed amoxicillin 500 mg capsules",
+          "start" : 362,
+          "end" : 400
         } ]
       },
       "suspect_drug_dose_value" : {
@@ -52,9 +53,9 @@
         "value" : 500,
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "amoxicillin 500 mg capsules",
+          "quote" : "amoxicillin 500 mg capsules, one capsule orally three times daily",
           "start" : 373,
-          "end" : 400
+          "end" : 438
         } ]
       },
       "suspect_drug_dose_unit" : {
@@ -62,9 +63,9 @@
         "value" : "mg",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "500 mg",
-          "start" : 385,
-          "end" : 391
+          "quote" : "amoxicillin 500 mg capsules, one capsule orally three times daily",
+          "start" : 373,
+          "end" : 438
         } ]
       },
       "suspect_drug_route" : {
@@ -72,9 +73,9 @@
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "one capsule orally",
+          "quote" : "one capsule orally three times daily",
           "start" : 402,
-          "end" : 420
+          "end" : 438
         } ]
       },
       "suspect_drug_start_date" : {
@@ -92,14 +93,11 @@
         "value" : [ "rash", "lip swelling", "periorbital swelling" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "widespread pruritic maculopapular rash on the trunk and limbs",
-          "start" : 555,
-          "end" : 616
-        }, {
-          "quote" : "swelling of the lips and periorbital area",
-          "start" : 643,
+          "quote" : "a widespread pruritic maculopapular rash on the trunk and limbs, followed within hours by swelling of the lips and periorbital area",
+          "start" : 553,
           "end" : 684
-        } ]
+        } ],
+        "note" : "Terms normalised from the reporter's description"
       },
       "event_onset_date" : {
         "status" : "extracted",
@@ -124,21 +122,21 @@
       "seriousness_criteria" : {
         "status" : "extracted",
         "value" : [ "hospitalization" ],
-        "confidence" : "medium",
+        "confidence" : "high",
         "provenance" : [ {
-          "quote" : "She attended the emergency department and was admitted for observation",
-          "start" : 686,
+          "quote" : "was admitted for observation",
+          "start" : 728,
           "end" : 756
         } ],
-        "note" : "the quote was not an exact copy; it was matched to the document's own wording and confidence was lowered one step"
+        "note" : "Inpatient admission; emergency department attendance alone would not qualify. Life-threatening is not stated by the reporter."
       },
       "reporter_type" : {
         "status" : "extracted",
         "value" : "physician",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Dr Helen Carrow\nConsultant Dermatologist",
-          "start" : 1118,
+          "quote" : "Consultant Dermatologist",
+          "start" : 1134,
           "end" : 1158
         } ]
       },
@@ -155,12 +153,13 @@
       "country" : {
         "status" : "extracted",
         "value" : "GB",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Leeds, United Kingdom",
           "start" : 45,
           "end" : 66
-        } ]
+        } ],
+        "note" : "Country inferred from the reporting hospital's address; the reaction is presumed to have occurred there."
       },
       "concomitant_drugs" : {
         "status" : "extracted",

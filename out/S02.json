@@ -1,11 +1,11 @@
 {
   "document_id" : "S02",
   "catalog_version" : "1.0",
-  "model" : "gemini/gemini-2.5-flash",
+  "model" : "claude/claude-haiku-5-5",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Patient E.W. with digoxin toxicity",
+    "label" : "Patient E.W., 81-year-old woman, digoxin toxicity with bradycardia",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
@@ -15,15 +15,16 @@
           "quote" : "initials E.W.",
           "start" : 310,
           "end" : 323
-        } ]
+        } ],
+        "note" : "Dots removed to match the required pattern."
       },
       "patient_age_years" : {
         "status" : "extracted",
         "value" : 81,
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "81-year-old female patient",
-          "start" : 282,
+          "quote" : "an 81-year-old female patient",
+          "start" : 279,
           "end" : 308
         } ]
       },
@@ -32,8 +33,8 @@
         "value" : "female",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "81-year-old female patient",
-          "start" : 282,
+          "quote" : "an 81-year-old female patient",
+          "start" : 279,
           "end" : 308
         } ]
       },
@@ -45,10 +46,6 @@
           "quote" : "digoxin toxicity",
           "start" : 259,
           "end" : 275
-        }, {
-          "quote" : "Digoxin was discontinued",
-          "start" : 951,
-          "end" : 975
         } ]
       },
       "suspect_drug_dose_value" : {
@@ -66,9 +63,9 @@
         "value" : "mg",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "digoxin 0.25 mg",
+          "quote" : "digoxin 0.25 mg orally once daily",
           "start" : 455,
-          "end" : 470
+          "end" : 488
         } ]
       },
       "suspect_drug_route" : {
@@ -76,9 +73,9 @@
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "orally",
-          "start" : 471,
-          "end" : 477
+          "quote" : "digoxin 0.25 mg orally once daily",
+          "start" : 455,
+          "end" : 488
         } ]
       },
       "suspect_drug_start_date" : {
@@ -93,31 +90,37 @@
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "bradycardia", "nausea", "dizziness", "general weakness", "atrioventricular block" ],
-        "confidence" : "high",
+        "value" : [ "digoxin toxicity", "nausea", "dizziness", "asthenia", "bradycardia", "second-degree atrioventricular block" ],
+        "confidence" : "medium",
         "provenance" : [ {
+          "quote" : "digoxin toxicity",
+          "start" : 259,
+          "end" : 275
+        }, {
+          "quote" : "she had experienced nausea, dizziness and general weakness",
+          "start" : 621,
+          "end" : 679
+        }, {
           "quote" : "symptomatic bradycardia",
           "start" : 395,
           "end" : 418
         }, {
-          "quote" : "nausea, dizziness and general weakness",
-          "start" : 641,
-          "end" : 679
-        }, {
-          "quote" : "second-degree atrioventricular block",
-          "start" : 738,
+          "quote" : "a second-degree atrioventricular block",
+          "start" : 736,
           "end" : 774
-        } ]
+        } ],
+        "note" : "Weakness is recorded as 'general weakness' and mapped to asthenia."
       },
       "event_onset_date" : {
         "status" : "extracted",
         "value" : "2026-02-13",
         "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "From approximately 13 February 2026",
+          "quote" : "From approximately 13 February 2026 she had experienced nausea",
           "start" : 585,
-          "end" : 620
-        } ]
+          "end" : 647
+        } ],
+        "note" : "The document says 'approximately'."
       },
       "event_outcome" : {
         "status" : "extracted",
@@ -132,28 +135,25 @@
       "seriousness_criteria" : {
         "status" : "extracted",
         "value" : [ "hospitalization" ],
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "admitted to our emergency department",
-          "start" : 333,
+          "quote" : "was admitted to our emergency department",
+          "start" : 329,
           "end" : 369
         }, {
-          "quote" : "monitored on the cardiac ward for 48 hours",
-          "start" : 985,
+          "quote" : "She was monitored on the cardiac ward for 48 hours",
+          "start" : 977,
           "end" : 1027
-        }, {
-          "quote" : "She was discharged on 19 February 2026",
-          "start" : 1096,
-          "end" : 1134
-        } ]
+        } ],
+        "note" : "Inferred from an inpatient stay; the reporter does not use the word hospitalization."
       },
       "reporter_type" : {
         "status" : "extracted",
         "value" : "physician",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Prof. Dr. med. Tobias Reinholt Senior Consultant Cardiologist",
-          "start" : 1319,
+          "quote" : "Senior Consultant Cardiologist",
+          "start" : 1350,
           "end" : 1380
         } ]
       },
@@ -170,12 +170,13 @@
       "country" : {
         "status" : "extracted",
         "value" : "DE",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Freiburg im Breisgau, Germany",
           "start" : 70,
           "end" : 99
-        } ]
+        } ],
+        "note" : "The reaction is inferred to have occurred at the reporting hospital in Germany."
       },
       "concomitant_drugs" : {
         "status" : "extracted",

@@ -43,7 +43,7 @@ public final class PipelineCli {
     private static final String PROVIDER_CLAUDE = "claude";
     private static final String PROVIDER_GEMINI = "gemini";
     private static final String DEFAULT_PROVIDER = PROVIDER_CLAUDE;
-    private static final String DEFAULT_CLAUDE_MODEL = "claude-sonnet-5-5";
+    private static final String DEFAULT_CLAUDE_MODEL = "claude-haiku-5-5";
     private static final String DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
     private static final String CLAUDE_KEY_VARIABLE = "ANTHROPIC_API_KEY";
     private static final String GEMINI_KEY_VARIABLE = "GEMINI_API_KEY";

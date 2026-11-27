@@ -1,11 +1,11 @@
 {
   "document_id" : "D08",
   "catalog_version" : "1.0",
-  "model" : "gemini/gemini-2.5-flash",
+  "model" : "claude/claude-haiku-5-5",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Patient HMN",
+    "label" : "Female patient, 72, methotrexate-associated pancytopenia and oral mucositis, fatal",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
@@ -15,7 +15,8 @@
           "quote" : "Initials: H.M.N.",
           "start" : 717,
           "end" : 733
-        } ]
+        } ],
+        "note" : "Dots removed to meet the pattern."
       },
       "patient_age_years" : {
         "status" : "extracted",
@@ -50,21 +51,22 @@
       "suspect_drug_dose_value" : {
         "status" : "extracted",
         "value" : 20,
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "increased the dose of methotrexate to 20 mg orally once weekly from that date.",
+          "quote" : "increased the dose of methotrexate to 20 mg orally once weekly from that date",
           "start" : 2482,
-          "end" : 2560
-        } ]
+          "end" : 2559
+        } ],
+        "note" : "Dose at the time of the reaction, after the increase of 2 March 2026."
       },
       "suspect_drug_dose_unit" : {
         "status" : "extracted",
         "value" : "mg",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "increased the dose of methotrexate to 20 mg orally once weekly",
+          "quote" : "increased the dose of methotrexate to 20 mg orally once weekly from that date",
           "start" : 2482,
-          "end" : 2544
+          "end" : 2559
         } ]
       },
       "suspect_drug_route" : {
@@ -75,10 +77,6 @@
           "quote" : "Methotrexate 2.5 mg tablets (oral).",
           "start" : 1832,
           "end" : 1867
-        }, {
-          "quote" : "increased the dose of methotrexate to 20 mg orally once weekly",
-          "start" : 2482,
-          "end" : 2544
         } ]
       },
       "suspect_drug_start_date" : {
@@ -93,68 +91,53 @@
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "severe bone marrow suppression", "painful mouth ulcers", "difficulty swallowing", "fatigue", "easy bruising", "pancytopenia", "severe oral mucositis", "neutropenic sepsis", "bilateral pneumonia", "septic shock" ],
+        "value" : [ "pancytopenia", "oral mucositis", "neutropenic sepsis", "neutropenia" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "developed severe bone marrow suppression",
-          "start" : 400,
-          "end" : 440
-        }, {
-          "quote" : "painful mouth ulcers, difficulty swallowing, fatigue and easy bruising",
-          "start" : 4002,
-          "end" : 4072
-        }, {
           "quote" : "Methotrexate toxicity with pancytopenia, severe oral mucositis and neutropenic sepsis",
           "start" : 5603,
           "end" : 5688
         }, {
-          "quote" : "Bilateral pneumonia with septic shock",
-          "start" : 10245,
-          "end" : 10282
+          "quote" : "Neutropenia due to methotrexate toxicity",
+          "start" : 10289,
+          "end" : 10329
         } ]
       },
       "event_onset_date" : {
         "status" : "extracted",
         "value" : "2026-03-19",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "five-day history of painful mouth ulcers",
-          "start" : 3982,
-          "end" : 4022
-        }, {
-          "quote" : "onset of mucositis on or about 19 March 2026",
-          "start" : 10947,
+          "quote" : "on or about 19 March 2026",
+          "start" : 10966,
           "end" : 10991
-        } ]
+        } ],
+        "note" : "Onset of mucositis, stated as approximate and computed from the five-day history."
       },
       "event_outcome" : {
         "status" : "extracted",
         "value" : "fatal",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "The patient died at 04:35 on 30 March 2026",
-          "start" : 10093,
-          "end" : 10135
-        } ],
-        "note" : "some quotes were not found in the document and were dropped"
+          "quote" : "Fatal. The cause of death recorded on the death certificate was:",
+          "start" : 10174,
+          "end" : 10238
+        } ]
       },
       "seriousness_criteria" : {
         "status" : "extracted",
         "value" : [ "death", "life_threatening", "hospitalization" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Death Yes",
-          "start" : 10535,
-          "end" : 10569
-        }, {
-          "quote" : "Life-threatening Yes",
+          "quote" : "Life-threatening",
           "start" : 10572,
-          "end" : 10606
+          "end" : 10588
         }, {
-          "quote" : "Hospitalisation Yes (admitted 24 March 2026, died in hospital 30 March 2026)",
-          "start" : 10609,
+          "quote" : "Yes (admitted 24 March 2026, died in hospital 30 March 2026)",
+          "start" : 10640,
           "end" : 10700
-        } ]
+        } ],
+        "note" : "Death and hospitalisation are stated in section 8 as Yes; life-threatening is marked Yes in the same table."
       },
       "reporter_type" : {
         "status" : "extracted",
@@ -191,26 +174,11 @@
         "value" : [ "folic acid", "omeprazole", "cilazapril", "paracetamol", "zoledronic acid" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Folic acid",
-          "start" : 2012,
-          "end" : 2022
-        }, {
-          "quote" : "Omeprazole",
-          "start" : 3207,
-          "end" : 3217
-        }, {
-          "quote" : "Cilazapril",
-          "start" : 3297,
-          "end" : 3307
-        }, {
-          "quote" : "Paracetamol",
-          "start" : 3385,
-          "end" : 3396
-        }, {
-          "quote" : "Zoledronic acid",
-          "start" : 1663,
-          "end" : 1678
-        } ]
+          "quote" : "5. CONCOMITANT MEDICINES AT THE TIME OF THE EVENT",
+          "start" : 2830,
+          "end" : 2879
+        } ],
+        "note" : "Taken from Table 1, which lists the medicines at the time of the event."
       }
     }
   } ]

@@ -1,11 +1,11 @@
 {
   "document_id" : "S04",
   "catalog_version" : "1.0",
-  "model" : "gemini/gemini-2.5-flash",
+  "model" : "claude/claude-haiku-5-5",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Patient A.S.",
+    "label" : "54-year-old woman, initials AS, rash after amoxicillin",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
@@ -22,8 +22,8 @@
         "value" : 54,
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "54-year-old woman",
-          "start" : 275,
+          "quote" : "The patient is a 54-year-old woman",
+          "start" : 258,
           "end" : 292
         } ]
       },
@@ -32,8 +32,8 @@
         "value" : "female",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "54-year-old woman",
-          "start" : 275,
+          "quote" : "The patient is a 54-year-old woman",
+          "start" : 258,
           "end" : 292
         } ]
       },
@@ -42,8 +42,8 @@
         "value" : "amoxicillin",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "amoxicillin",
-          "start" : 223,
+          "quote" : "suspected adverse reaction to amoxicillin",
+          "start" : 193,
           "end" : 234
         } ]
       },
@@ -52,9 +52,9 @@
         "value" : 500,
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "amoxicillin 500 mg capsules, one capsule",
+          "quote" : "amoxicillin 500 mg capsules",
           "start" : 352,
-          "end" : 392
+          "end" : 379
         } ]
       },
       "suspect_drug_dose_unit" : {
@@ -72,44 +72,39 @@
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "one capsule by mouth",
+          "quote" : "one capsule by mouth every eight hours",
           "start" : 381,
-          "end" : 401
+          "end" : 419
         } ]
       },
       "suspect_drug_start_date" : {
         "status" : "extracted",
         "value" : "2026-05-11",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "following the extraction of a lower molar on 11 May 2026. She took the first capsule the same evening.",
+          "quote" : "following the extraction of a lower molar on 11 May 2026",
           "start" : 436,
+          "end" : 492
+        }, {
+          "quote" : "She took the first capsule the same evening.",
+          "start" : 494,
           "end" : 538
-        } ]
+        } ],
+        "note" : "Start date inferred: the first capsule was taken the same evening as the extraction on 11 May 2026."
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "itchy red rash", "maculopapular rash" ],
+        "value" : [ "rash" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "she had an itchy red rash on her chest, back and arms",
-          "start" : 593,
+          "quote" : "an itchy red rash on her chest, back and arms",
+          "start" : 601,
           "end" : 646
-        }, {
-          "quote" : "a confluent erythematous maculopapular rash on the trunk and upper limbs",
-          "start" : 682,
-          "end" : 754
         } ]
       },
       "event_onset_date" : {
-        "status" : "extracted",
-        "value" : "2026-05-14",
-        "confidence" : "high",
-        "provenance" : [ {
-          "quote" : "On 14 May 2026 she telephoned the clinic to say that she had an itchy red rash",
-          "start" : 540,
-          "end" : 618
-        } ]
+        "status" : "unknown",
+        "note" : "The document says the patient telephoned on 14 May 2026 to report the rash, but does not state when the rash started."
       },
       "event_outcome" : {
         "status" : "extracted",
@@ -124,11 +119,11 @@
       "seriousness_criteria" : {
         "status" : "extracted",
         "value" : [ "none" ],
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "She was not admitted to hospital and did not require any other treatment.",
+          "quote" : "She was not admitted to hospital",
           "start" : 1041,
-          "end" : 1114
+          "end" : 1073
         } ]
       },
       "reporter_type" : {
@@ -136,12 +131,8 @@
         "value" : "other_hcp",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "I am a dental surgeon",
-          "start" : 142,
-          "end" : 163
-        }, {
-          "quote" : "Dr Lucia Ferrer Albiol\nDental Surgeon (Odontologa)",
-          "start" : 1228,
+          "quote" : "Dental Surgeon (Odontologa)",
+          "start" : 1251,
           "end" : 1278
         } ]
       },

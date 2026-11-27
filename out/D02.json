@@ -1,11 +1,11 @@
 {
   "document_id" : "D02",
   "catalog_version" : "1.0",
-  "model" : "gemini/gemini-2.5-flash",
+  "model" : "claude/claude-haiku-5-5",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Mr J.T.O.",
+    "label" : "Mr J.T.O., 67-year-old man, atorvastatin-associated drug-induced liver injury",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
@@ -15,7 +15,8 @@
           "quote" : "Mr J.T.O.",
           "start" : 53,
           "end" : 62
-        } ]
+        } ],
+        "note" : "Initials derived from the stated name, dots removed."
       },
       "patient_age_years" : {
         "status" : "extracted",
@@ -42,10 +43,6 @@
         "value" : "atorvastatin",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Atorvastatin",
-          "start" : 537,
-          "end" : 549
-        }, {
           "quote" : "attributed to atorvastatin",
           "start" : 1201,
           "end" : 1227
@@ -56,9 +53,9 @@
         "value" : 40,
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Atorvastatin 40 mg",
+          "quote" : "Atorvastatin 40 mg orally once daily at night",
           "start" : 537,
-          "end" : 555
+          "end" : 582
         } ]
       },
       "suspect_drug_dose_unit" : {
@@ -66,9 +63,9 @@
         "value" : "mg",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "40 mg",
-          "start" : 550,
-          "end" : 555
+          "quote" : "Atorvastatin 40 mg orally once daily at night",
+          "start" : 537,
+          "end" : 582
         } ]
       },
       "suspect_drug_route" : {
@@ -76,9 +73,9 @@
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "orally",
-          "start" : 429,
-          "end" : 435
+          "quote" : "Atorvastatin 40 mg orally once daily at night",
+          "start" : 537,
+          "end" : 582
         } ]
       },
       "suspect_drug_start_date" : {
@@ -93,12 +90,12 @@
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "acute drug-induced liver injury" ],
+        "value" : [ "drug-induced liver injury" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Acute drug-induced liver injury, hepatocellular pattern",
+          "quote" : "Acute drug-induced liver injury",
           "start" : 1144,
-          "end" : 1199
+          "end" : 1175
         } ]
       },
       "event_onset_date" : {
@@ -109,7 +106,8 @@
           "quote" : "Onset of symptoms was approximately 4 January 2026.",
           "start" : 1229,
           "end" : 1280
-        } ]
+        } ],
+        "note" : "Onset stated as approximate."
       },
       "event_outcome" : {
         "status" : "extracted",
@@ -133,18 +131,18 @@
           "quote" : "Discharge date: 29 January 2026",
           "start" : 141,
           "end" : 172
-        } ]
+        } ],
+        "note" : "Inpatient stay from admission to discharge; the reaction is the reason for admission."
       },
       "reporter_type" : {
         "status" : "extracted",
         "value" : "physician",
-        "confidence" : "medium",
+        "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Dr A. Mensah\nConsultant Hepatologist",
-          "start" : 1710,
+          "quote" : "Consultant Hepatologist",
+          "start" : 1723,
           "end" : 1746
-        } ],
-        "note" : "the quote was not an exact copy; it was matched to the document's own wording and confidence was lowered one step"
+        } ]
       },
       "report_date" : {
         "status" : "extracted",
@@ -171,12 +169,12 @@
         "value" : [ "metformin", "amlodipine" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "metformin 1000 mg orally twice daily",
-          "start" : 411,
+          "quote" : "managed with metformin 1000 mg orally twice daily",
+          "start" : 398,
           "end" : 447
         }, {
-          "quote" : "amlodipine 5 mg orally once daily",
-          "start" : 502,
+          "quote" : "hypertension managed with amlodipine 5 mg orally once daily",
+          "start" : 476,
           "end" : 535
         } ]
       }

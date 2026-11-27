@@ -48,15 +48,14 @@ Two providers sit behind the `LlmClient` interface, chosen with `--provider clau
 
 | Provider | Default model | Key (environment variable) |
 |---|---|---|
-| **`claude`** (the default) | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` |
+| **`claude`** (the default) | `claude-haiku-5-5` | `ANTHROPIC_API_KEY` |
 | `gemini` | `gemini-2.5-flash` | `GEMINI_API_KEY` |
 
 The key is never read from a file or an option, and it is never written to `fixtures/`.
 
-**What the committed `out/` and `fixtures/` came from.** They were recorded with **Gemini**: `gemini-2.5-flash` for the documents, and `gemini-3.5-flash`
-for the reading of the scanned document S03 and the duplicate check, because the free tier of 2.5 allows only 20 requests a day per model and that day's
-allowance was used up. Each output file records its own model. The Claude client is tested offline against a fake of the Anthropic API
-but has not been run against the real API for these recordings. Replay does not depend on the provider: it only reads `fixtures/`.
+**What the committed `out/` and `fixtures/` came from.** Every output and recording comes from **Claude Haiku 5.5** (`claude-haiku-5-5`), including the reading of
+the scanned S03 and the duplicate check. The pipeline was first built with Gemini, and a complete Gemini run scored the same; `NOTES.md` compares the two.
+Replay does not depend on the provider: it only reads `fixtures/`.
 
 ```bash
 export ANTHROPIC_API_KEY=...        # PowerShell: $env:ANTHROPIC_API_KEY = "..."

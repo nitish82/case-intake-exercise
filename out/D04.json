@@ -1,21 +1,22 @@
 {
   "document_id" : "D04",
   "catalog_version" : "1.0",
-  "model" : "gemini/gemini-2.5-flash",
-  "flags" : [ ],
+  "model" : "claude/claude-haiku-5-5",
+  "flags" : [ "two_patients_mother_and_infant: the report describes a mother and her newborn, so two cases are extracted", "infant_dose_route_start_unknown: the infant's exposure was in utero, and the document gives no dose, route or start date for it", "infant_onset_relative: the infant onset is given only as 'within the first 24 hours of life', so the onset date is unknown" ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Mother",
+    "label" : "Mother, Mrs P.R.D., 29 years old",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
         "value" : "PRD",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Mrs P.R.D.",
+          "quote" : "Mrs P.R.D., 29 years old",
           "start" : 405,
-          "end" : 415
-        } ]
+          "end" : 429
+        } ],
+        "note" : "Initials taken from 'P.R.D.' with dots removed"
       },
       "patient_age_years" : {
         "status" : "extracted",
@@ -30,25 +31,22 @@
       "patient_sex" : {
         "status" : "extracted",
         "value" : "female",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "MOTHER",
-          "start" : 209,
-          "end" : 215
-        }, {
           "quote" : "Mrs P.R.D.",
           "start" : 405,
           "end" : 415
-        } ]
+        } ],
+        "note" : "Sex inferred from the title 'Mrs'"
       },
       "suspect_drug_name" : {
         "status" : "extracted",
         "value" : "sertraline",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "sertraline",
-          "start" : 242,
-          "end" : 252
+          "quote" : "was taking sertraline 50 mg tablets orally once daily for moderate depression",
+          "start" : 431,
+          "end" : 508
         } ]
       },
       "suspect_drug_dose_value" : {
@@ -56,9 +54,9 @@
         "value" : 50,
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "sertraline 50 mg",
+          "quote" : "sertraline 50 mg tablets orally once daily",
           "start" : 442,
-          "end" : 458
+          "end" : 484
         } ]
       },
       "suspect_drug_dose_unit" : {
@@ -66,9 +64,9 @@
         "value" : "mg",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "50 mg",
-          "start" : 453,
-          "end" : 458
+          "quote" : "sertraline 50 mg tablets orally once daily",
+          "start" : 442,
+          "end" : 484
         } ]
       },
       "suspect_drug_route" : {
@@ -76,9 +74,9 @@
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "orally",
-          "start" : 467,
-          "end" : 473
+          "quote" : "sertraline 50 mg tablets orally once daily",
+          "start" : 442,
+          "end" : 484
         } ]
       },
       "suspect_drug_start_date" : {
@@ -86,23 +84,23 @@
         "value" : "2025-10-14",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "14 October 2025",
-          "start" : 560,
+          "quote" : "Treatment had been started by her psychiatrist on 14 October 2025",
+          "start" : 510,
           "end" : 575
         } ]
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "headache", "confusion", "vomiting", "hyponatraemia", "siadh" ],
+        "value" : [ "hyponatraemia", "headache", "confusion", "vomiting" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "she presented with headache, confusion and one episode of vomiting.",
-          "start" : 788,
-          "end" : 855
-        }, {
           "quote" : "A diagnosis of hyponatraemia secondary to sertraline (SIADH) was made.",
           "start" : 885,
           "end" : 955
+        }, {
+          "quote" : "she presented with headache, confusion and one episode of vomiting",
+          "start" : 788,
+          "end" : 854
         } ]
       },
       "event_onset_date" : {
@@ -110,9 +108,9 @@
         "value" : "2026-05-22",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "on 22 May 2026",
+          "quote" : "on 22 May 2026, she presented with headache, confusion and one episode of vomiting",
           "start" : 772,
-          "end" : 786
+          "end" : 854
         } ]
       },
       "event_outcome" : {
@@ -127,18 +125,14 @@
       },
       "seriousness_criteria" : {
         "status" : "extracted",
-        "value" : [ "hospitalization", "other_medically_important" ],
+        "value" : [ "hospitalization" ],
         "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Both patients remain in hospital at the time of this report.",
           "start" : 1665,
           "end" : 1725
-        }, {
-          "quote" : "Serum sodium was 121 mmol/L. A diagnosis of hyponatraemia secondary to sertraline (SIADH) was made. Sertraline was withheld, fluid restriction was instituted and the sodium corrected to 134 mmol/L over four days.",
-          "start" : 856,
-          "end" : 1068
         } ],
-        "note" : "Hospitalization is explicitly stated. Hyponatremia requiring medical intervention is considered medically important."
+        "note" : "Inferred from the statement that the patient remains in hospital; no admission date is given"
       },
       "reporter_type" : {
         "status" : "extracted",
@@ -148,11 +142,8 @@
           "quote" : "Dr Meera Kulkarni, MD (Obstetrics)",
           "start" : 1746,
           "end" : 1780
-        }, {
-          "quote" : "Dr Sanjay Pathak, DM (Neonatology)",
-          "start" : 1781,
-          "end" : 1815
-        } ]
+        } ],
+        "note" : "Report signed by two physicians"
       },
       "report_date" : {
         "status" : "extracted",
@@ -176,7 +167,7 @@
       },
       "concomitant_drugs" : {
         "status" : "extracted",
-        "value" : [ "iron supplements", "folic acid supplements" ],
+        "value" : [ "iron", "folic acid" ],
         "confidence" : "high",
         "provenance" : [ {
           "quote" : "She did not take any other medicine apart from routine iron and folic acid supplements.",
@@ -187,7 +178,7 @@
     }
   }, {
     "case_index" : 1,
-    "label" : "Infant",
+    "label" : "Infant, Baby R.D. (boy, born 3 June 2026)",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
@@ -197,25 +188,27 @@
           "quote" : "initials recorded as Baby R.D.",
           "start" : 1113,
           "end" : 1143
-        } ]
+        } ],
+        "note" : "Dots removed"
       },
       "patient_age_years" : {
         "status" : "extracted",
         "value" : 0,
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "Within the first 24 hours of life",
-          "start" : 1218,
-          "end" : 1251
-        } ]
+          "quote" : "her newborn",
+          "start" : 220,
+          "end" : 231
+        } ],
+        "note" : "Newborn, so age 0 years"
       },
       "patient_sex" : {
         "status" : "extracted",
         "value" : "male",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "a boy",
-          "start" : 1106,
+          "quote" : "The baby, a boy",
+          "start" : 1096,
           "end" : 1111
         } ]
       },
@@ -224,8 +217,8 @@
         "value" : "sertraline",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "neonatal adaptation syndrome attributed to in-utero exposure to sertraline",
-          "start" : 1416,
+          "quote" : "attributed to in-utero exposure to sertraline",
+          "start" : 1445,
           "end" : 1490
         } ]
       },
@@ -243,7 +236,7 @@
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "jitteriness", "high-pitched cry", "poor feeding", "mild respiratory distress", "neonatal adaptation syndrome" ],
+        "value" : [ "jitteriness", "high-pitched cry", "poor feeding", "respiratory distress", "neonatal adaptation syndrome" ],
         "confidence" : "high",
         "provenance" : [ {
           "quote" : "he developed jitteriness, a high-pitched cry, poor feeding and mild respiratory distress",
@@ -256,61 +249,43 @@
         } ]
       },
       "event_onset_date" : {
-        "status" : "extracted",
-        "value" : "2026-06-03",
-        "confidence" : "high",
-        "provenance" : [ {
-          "quote" : "delivered at 38 weeks on 3 June 2026",
-          "start" : 1150,
-          "end" : 1186
-        }, {
-          "quote" : "Within the first 24 hours of life he developed",
-          "start" : 1218,
-          "end" : 1264
-        } ]
+        "status" : "unknown"
       },
       "event_outcome" : {
         "status" : "extracted",
         "value" : "recovering",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "The symptoms are settling; at the time of writing he is feeding better but remains under observation in the neonatal unit.",
+          "quote" : "The symptoms are settling",
           "start" : 1541,
-          "end" : 1663
+          "end" : 1566
         } ]
       },
       "seriousness_criteria" : {
         "status" : "extracted",
-        "value" : [ "hospitalization", "other_medically_important" ],
+        "value" : [ "hospitalization" ],
         "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "requiring supplemental oxygen for 36 hours.",
-          "start" : 1341,
-          "end" : 1384
-        }, {
-          "quote" : "remains under observation in the neonatal unit.",
+          "quote" : "remains under observation in the neonatal unit",
           "start" : 1616,
-          "end" : 1663
+          "end" : 1662
         }, {
           "quote" : "Both patients remain in hospital at the time of this report.",
           "start" : 1665,
           "end" : 1725
         } ],
-        "note" : "Hospitalization is explicitly stated. Requiring supplemental oxygen and observation in a neonatal unit for neonatal adaptation syndrome is considered medically important."
+        "note" : "Inferred from ongoing neonatal unit stay"
       },
       "reporter_type" : {
         "status" : "extracted",
         "value" : "physician",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Dr Meera Kulkarni, MD (Obstetrics)",
-          "start" : 1746,
-          "end" : 1780
-        }, {
           "quote" : "Dr Sanjay Pathak, DM (Neonatology)",
           "start" : 1781,
           "end" : 1815
-        } ]
+        } ],
+        "note" : "Report signed by two physicians"
       },
       "report_date" : {
         "status" : "extracted",
