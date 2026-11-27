@@ -9,7 +9,8 @@ document in a web screen.
 - **Review UI** (React 19, TypeScript, Vite): document and fields side by side, quotes highlighted, and accept, reject
   and edit actions with keyboard shortcuts. Documents that describe the same case can be compared side by side.
 
-Results, decisions and the checker output are in [NOTES.md](NOTES.md).
+Results, decisions and the checker output are in [NOTES.md](NOTES.md). A read-only demo of the review screen is online at
+<https://case-intake-exercise.vercel.app/>.
 
 ## Requirements
 
@@ -47,6 +48,8 @@ to the browser. Added documents, their outputs and their recordings are written 
 `documents/`, `out/` or `fixtures/`, so `replay.sh` still reproduces the submitted outputs. They are marked "added" in the document picker.
 
 ## Online demo (read-only)
+
+**Live: <https://case-intake-exercise.vercel.app/>**
 
 A read-only copy of the review screen, with the committed results, can be hosted as static files, for example on **Vercel**,
 which cannot run the Java backend. `npm run build:demo` builds the screen in read-only mode and writes what the API would answer
