@@ -13,3 +13,6 @@ frontend/dist/
 .DS_Store
 reviews/
 uploads/
+
+.vercel
+.env*

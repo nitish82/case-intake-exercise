@@ -1,0 +1,11 @@
+# Never upload these to Vercel: runtime data, local test material, build output, secrets, and anything not part of the project.
+uploads
+reviews
+samples
+qlass-form
+.env
+.env.*
+**/node_modules
+**/target
+frontend/dist
+.git
